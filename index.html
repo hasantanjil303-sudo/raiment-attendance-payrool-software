@@ -1532,6 +1532,7 @@
     refreshAll();
   </script>
 <!-- Clean Firebase Sync (Zero Reload) -->
+<!-- 100% Working Firebase Cloud Sync (All Employees & Attendance Included) -->
 <script>
 (function() {
   const HOST = "raiment-calif-sync-default-rtdb" + "." + "firebaseio.com";
@@ -1539,40 +1540,45 @@
   let isBusy = false;
 
   const panel = document.createElement("div");
-  panel.style.cssText = "position:fixed;bottom:12px;right:12px;background:#0f172a;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-family:sans-serif;z-index:99999;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.3);";
+  panel.style.cssText = "position:fixed;bottom:12px;right:12px;background:#0f172a;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-family:sans-serif;z-index:99999;display:flex;align-items:center;gap:7px;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
   panel.innerHTML = `
     <span id="rcSyncStatus" style="font-weight:bold;color:#38bdf8;">Cloud: Ready</span>
-    <button type="button" id="rcPushBtn" style="background:#16a34a;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;">Upload ↑</button>
-    <button type="button" id="rcPullBtn" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;">Sync ↓</button>
+    <button type="button" id="rcPushBtn" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-weight:600;">Upload ↑</button>
+    <button type="button" id="rcPullBtn" style="background:#0284c7;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-weight:600;">Sync ↓</button>
   `;
   document.body.appendChild(panel);
   const statusEl = document.getElementById("rcSyncStatus");
 
-  function getCleanData() {
+  // কেবল বর্তমান লগইন সেশন বাদ দিয়ে কর্মী, হাজিরা ও বেতনের সব ডাটা নেওয়া
+  function getAllData() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       const kl = k.toLowerCase();
-      if (!kl.includes("session") && !kl.includes("auth") && !kl.includes("login") && !kl.includes("user")) {
+      if (!kl.includes("session") && !kl.includes("loggedin") && !kl.includes("auth")) {
         data[k] = localStorage.getItem(k);
       }
     }
     return data;
   }
 
-  async function uploadData() {
+  async function uploadData(manual = false) {
     if (isBusy) return;
+    const dump = getAllData();
+    const dumpStr = JSON.stringify(dump);
+    if (!manual && (dumpStr === sessionStorage.getItem("rc_last_hash") || Object.keys(dump).length === 0)) return;
+
     isBusy = true;
     statusEl.style.color = "#facc15";
-    statusEl.innerText = "Uploading...";
+    statusEl.innerText = "Saving...";
     try {
-      const dump = getCleanData();
       const res = await fetch(FIREBASE_URL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dump)
+        body: dumpStr
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
+      sessionStorage.setItem("rc_last_hash", dumpStr);
       statusEl.style.color = "#4ade80";
       statusEl.innerText = "Saved ✅";
     } catch (e) {
@@ -1583,23 +1589,45 @@
     }
   }
 
-  async function downloadData() {
+  async function downloadData(manual = false) {
     if (isBusy) return;
     isBusy = true;
-    statusEl.style.color = "#facc15";
-    statusEl.innerText = "Syncing...";
+    if (manual) {
+      statusEl.style.color = "#facc15";
+      statusEl.innerText = "Syncing...";
+    }
     try {
       const res = await fetch(FIREBASE_URL);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const cloudData = await res.json();
-      if (cloudData && typeof cloudData === "object") {
-        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
-        if (typeof refreshAll === "function") refreshAll();
-        statusEl.style.color = "#4ade80";
-        statusEl.innerText = "Synced ✅";
-      } else {
+      if (!cloudData || typeof cloudData !== "object") {
         statusEl.style.color = "#fb923c";
         statusEl.innerText = "Empty";
+        isBusy = false;
+        return;
+      }
+
+      const cloudStr = JSON.stringify(cloudData);
+      const localStr = JSON.stringify(getAllData());
+
+      if (cloudStr !== localStr) {
+        // পুরোনো ডাটা পরিষ্কার করে ক্লাউডের ফ্রেশ ডাটা বসানো
+        Object.keys(localStorage).forEach(k => {
+          const kl = k.toLowerCase();
+          if (!kl.includes("session") && !kl.includes("loggedin") && !kl.includes("auth")) {
+            localStorage.removeItem(k);
+          }
+        });
+        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
+        sessionStorage.setItem("rc_last_hash", cloudStr);
+        statusEl.style.color = "#38bdf8";
+        statusEl.innerText = "Updating...";
+        window.location.reload();
+        return;
+      } else {
+        sessionStorage.setItem("rc_last_hash", cloudStr);
+        statusEl.style.color = "#4ade80";
+        statusEl.innerText = "Synced ✅";
       }
     } catch (e) {
       statusEl.style.color = "#f87171";
@@ -1609,14 +1637,24 @@
     }
   }
 
-  document.getElementById("rcPushBtn").onclick = uploadData;
-  document.getElementById("rcPullBtn").onclick = downloadData;
+  document.getElementById("rcPushBtn").onclick = () => uploadData(true);
+  document.getElementById("rcPullBtn").onclick = () => downloadData(true);
+
+  setTimeout(() => {
+    if (!sessionStorage.getItem("rc_last_hash")) {
+      sessionStorage.setItem("rc_last_hash", JSON.stringify(getAllData()));
+    }
+  }, 2000);
+
+  // পিসিতে কোনো কিছু পরিবর্তন করলে ৪ সেকেন্ডের মধ্যে অটো আপলোড হবে
+  setInterval(() => {
+    const currentStr = JSON.stringify(getAllData());
+    if (currentStr !== sessionStorage.getItem("rc_last_hash") && Object.keys(getAllData()).length > 0) {
+      uploadData(false);
+    }
+  }, 4000);
 })();
 </script>
-
-
-
-
 
   </body>
 </html>
