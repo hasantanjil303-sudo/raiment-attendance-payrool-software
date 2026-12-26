@@ -1531,7 +1531,7 @@
     checkSession();
     refreshAll();
   </script>
-<!-- Complete Two-Way Firebase Cloud Sync Panel -->
+<!-- Safe Firebase Cloud Sync (Preserves Login Session) -->
 <script>
 (function() {
   const HOST = "raiment-calif-sync-default-rtdb" + "." + "firebaseio.com";
@@ -1539,37 +1539,39 @@
   let lastLocalSnapshot = "";
   let isSyncing = false;
 
-  // নিচে ডানকোণায় কন্ট্রোল প্যানেল তৈরি
+  // নিচে ডানকোণায় ছোট কন্ট্রোল প্যানেল
   const panel = document.createElement("div");
-  panel.style.cssText = "position:fixed;bottom:12px;right:12px;background:#0f172a;color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-family:sans-serif;z-index:99999;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
+  panel.style.cssText = "position:fixed;bottom:12px;right:12px;background:#0f172a;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-family:sans-serif;z-index:99999;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.3);";
   panel.innerHTML = `
     <span id="rcSyncStatus" style="font-weight:bold;color:#38bdf8;">Cloud: Ready</span>
-    <button id="rcPushBtn" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:11px;">Upload ↑</button>
-    <button id="rcPullBtn" style="background:#0284c7;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:11px;">Sync ↓</button>
+    <button type="button" id="rcPushBtn" style="background:#16a34a;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;">Upload ↑</button>
+    <button type="button" id="rcPullBtn" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;">Sync ↓</button>
   `;
   document.body.appendChild(panel);
 
   const statusEl = document.getElementById("rcSyncStatus");
 
-  function getLocalDump() {
+  // লগইন বা সেশন ডাটা বাদ দিয়ে শুধু অ্যাপের কাজের ডাটা নেওয়া
+  function getAppDataOnly() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      data[k] = localStorage.getItem(k);
+      if (!k.toLowerCase().includes("session") && !k.toLowerCase().includes("auth") && !k.toLowerCase().includes("login")) {
+        data[k] = localStorage.getItem(k);
+      }
     }
     return data;
   }
 
-  // পিসি বা ফোনের সব ডাটা ক্লাউডে পাঠানো
   async function pushToFirebase(force = false) {
     if (isSyncing) return;
-    const dump = getLocalDump();
+    const dump = getAppDataOnly();
     const dumpStr = JSON.stringify(dump);
     if (!force && (dumpStr === lastLocalSnapshot || Object.keys(dump).length === 0)) return;
 
     isSyncing = true;
     statusEl.style.color = "#facc15";
-    statusEl.innerText = "Uploading...";
+    statusEl.innerText = "Saving...";
     try {
       const res = await fetch(FIREBASE_URL, {
         method: "PUT",
@@ -1578,24 +1580,22 @@
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       lastLocalSnapshot = dumpStr;
-      sessionStorage.setItem("rc_cloud_hash", dumpStr);
       statusEl.style.color = "#4ade80";
       statusEl.innerText = "Saved ✅";
     } catch (e) {
       statusEl.style.color = "#f87171";
-      statusEl.innerText = "Error: " + e.message;
+      statusEl.innerText = "Err: " + e.message;
     } finally {
       isSyncing = false;
     }
   }
 
-  // ক্লাউড থেকে ডাটা নামিয়ে পেজ আপডেট করা
   async function pullFromFirebase(manual = false) {
     if (isSyncing) return;
     isSyncing = true;
     if (manual) {
       statusEl.style.color = "#facc15";
-      statusEl.innerText = "Downloading...";
+      statusEl.innerText = "Syncing...";
     }
     try {
       const res = await fetch(FIREBASE_URL);
@@ -1603,21 +1603,24 @@
       const cloudData = await res.json();
       if (!cloudData || typeof cloudData !== "object") {
         statusEl.style.color = "#fb923c";
-        statusEl.innerText = "Cloud Empty";
+        statusEl.innerText = "Empty";
         isSyncing = false;
         return;
       }
 
       const cloudStr = JSON.stringify(cloudData);
-      const currentLocalStr = JSON.stringify(getLocalDump());
+      const currentLocalStr = JSON.stringify(getAppDataOnly());
 
       if (cloudStr !== currentLocalStr) {
-        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
+        Object.keys(cloudData).forEach(k => {
+          if (!k.toLowerCase().includes("session") && !k.toLowerCase().includes("auth") && !k.toLowerCase().includes("login")) {
+            localStorage.setItem(k, cloudData[k]);
+          }
+        });
         lastLocalSnapshot = cloudStr;
-        sessionStorage.setItem("rc_cloud_hash", cloudStr);
-        statusEl.style.color = "#38bdf8";
-        statusEl.innerText = "Updating...";
-        location.reload();
+        if (typeof refreshAll === "function") refreshAll();
+        statusEl.style.color = "#4ade80";
+        statusEl.innerText = "Updated ✅";
       } else {
         lastLocalSnapshot = cloudStr;
         statusEl.style.color = "#4ade80";
@@ -1625,7 +1628,7 @@
       }
     } catch (e) {
       statusEl.style.color = "#f87171";
-      statusEl.innerText = "Error: " + e.message;
+      statusEl.innerText = "Err: " + e.message;
     } finally {
       isSyncing = false;
     }
@@ -1634,22 +1637,19 @@
   document.getElementById("rcPushBtn").onclick = () => pushToFirebase(true);
   document.getElementById("rcPullBtn").onclick = () => pullFromFirebase(true);
 
-  window.addEventListener("load", () => {
-    lastLocalSnapshot = sessionStorage.getItem("rc_cloud_hash") || "";
-    pullFromFirebase(false);
-  });
-
-  // প্রতি ৩ সেকেন্ডে পরিবর্তন চেক করবে
-  setInterval(() => {
-    const nowStr = JSON.stringify(getLocalDump());
-    if (nowStr !== lastLocalSnapshot && Object.keys(getLocalDump()).length > 0) {
-      pushToFirebase(false);
-    } else {
-      pullFromFirebase(false);
-    }
-  }, 3000);
+  // লগইন করার পর যেন সিঙ্ক চলে, তাই ৫ সেকেন্ড পর শুরু হবে
+  setTimeout(() => {
+    lastLocalSnapshot = JSON.stringify(getAppDataOnly());
+    setInterval(() => {
+      const nowStr = JSON.stringify(getAppDataOnly());
+      if (nowStr !== lastLocalSnapshot && Object.keys(getAppDataOnly()).length > 0) {
+        pushToFirebase(false);
+      }
+    }, 4000);
+  }, 5000);
 })();
 </script>
+
 
 
   </body>
