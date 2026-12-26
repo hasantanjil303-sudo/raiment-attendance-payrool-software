@@ -1531,60 +1531,60 @@
     checkSession();
     refreshAll();
   </script>
-<!-- Firebase Realtime Cloud Sync Script -->
+<!-- Firebase Realtime Cloud Sync Script (No Infinite Reload) -->
 <script>
 (function() {
-  const FIREBASE_URL = "https://raiment-calif-sync-default-rtdb.firebaseio.com/raiment_calif_data.json";
-  let lastCloudHash = "";
-  let isSyncing = false;
+  const FIREBASE_URL = "https://firebaseio.com";
+  let lastSyncedData = JSON.stringify(localStorage);
+  let isBusy = false;
 
-  async function pushToCloud() {
-    if (isSyncing) return;
-    const allData = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      allData[k] = localStorage.getItem(k);
-    }
-    const currentHash = JSON.stringify(allData);
-    if (currentHash === lastCloudHash || Object.keys(allData).length === 0) return;
+  async function syncWithCloud() {
+    if (isBusy) return;
+    isBusy = true;
 
     try {
-      await fetch(FIREBASE_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: currentHash
-      });
-      lastCloudHash = currentHash;
-    } catch (e) {
-      console.error("Cloud Push Error:", e);
-    }
-  }
+      const currentLocal = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        currentLocal[k] = localStorage.getItem(k);
+      }
+      const currentLocalStr = JSON.stringify(currentLocal);
 
-  async function pullFromCloud() {
-    try {
-      const res = await fetch(FIREBASE_URL);
-      const cloudData = await res.json();
-      if (!cloudData || typeof cloudData !== "object") return;
-
-      const cloudHash = JSON.stringify(cloudData);
-      if (cloudHash !== lastCloudHash) {
-        isSyncing = true;
-        localStorage.clear();
-        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
-        lastCloudHash = cloudHash;
-        isSyncing = false;
-        location.reload();
+      // যদি ইউজার পিসি বা ফোনে নতুন কিছু পরিবর্তন করে, তবে ক্লাউডে সেভ করবে
+      if (currentLocalStr !== lastSyncedData && Object.keys(currentLocal).length > 0) {
+        await fetch(FIREBASE_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: currentLocalStr
+        });
+        lastSyncedData = currentLocalStr;
+      } else {
+        // অন্য ডিভাইসে পরিবর্তন হলে কেবল তখনই ডাটা আনবে
+        const res = await fetch(FIREBASE_URL);
+        const cloudData = await res.json();
+        if (cloudData && typeof cloudData === "object") {
+          const cloudStr = JSON.stringify(cloudData);
+          if (cloudStr !== lastSyncedData && cloudStr !== currentLocalStr) {
+            Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
+            lastSyncedData = cloudStr;
+            if (typeof refreshAll === "function") {
+              refreshAll(); // পুরো পেজ রিলোড না করেই শুধু টেবিল আপডেট করবে
+            }
+          }
+        }
       }
     } catch (e) {
-      console.error("Cloud Pull Error:", e);
+      console.error("Sync error:", e);
+    } finally {
+      isBusy = false;
     }
   }
 
-  setInterval(pushToCloud, 2000);
-  setInterval(pullFromCloud, 4000);
-  window.addEventListener("load", pullFromCloud);
+  // প্রতি ৫ সেকেন্ড পরপর ব্যাকগ্রাউন্ডে নীরবে সিঙ্ক করবে
+  setInterval(syncWithCloud, 5000);
 })();
 </script>
+
 
   </body>
 </html>
