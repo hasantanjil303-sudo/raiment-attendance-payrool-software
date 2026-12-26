@@ -1531,15 +1531,13 @@
     checkSession();
     refreshAll();
   </script>
-<!-- Safe Firebase Cloud Sync (Preserves Login Session) -->
+<!-- Clean Firebase Sync (Zero Reload) -->
 <script>
 (function() {
   const HOST = "raiment-calif-sync-default-rtdb" + "." + "firebaseio.com";
   const FIREBASE_URL = "https://" + HOST + "/raiment_calif_data.json";
-  let lastLocalSnapshot = "";
-  let isSyncing = false;
+  let isBusy = false;
 
-  // নিচে ডানকোণায় ছোট কন্ট্রোল প্যানেল
   const panel = document.createElement("div");
   panel.style.cssText = "position:fixed;bottom:12px;right:12px;background:#0f172a;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-family:sans-serif;z-index:99999;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.3);";
   panel.innerHTML = `
@@ -1548,107 +1546,75 @@
     <button type="button" id="rcPullBtn" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;">Sync ↓</button>
   `;
   document.body.appendChild(panel);
-
   const statusEl = document.getElementById("rcSyncStatus");
 
-  // লগইন বা সেশন ডাটা বাদ দিয়ে শুধু অ্যাপের কাজের ডাটা নেওয়া
-  function getAppDataOnly() {
+  function getCleanData() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k.toLowerCase().includes("session") && !k.toLowerCase().includes("auth") && !k.toLowerCase().includes("login")) {
+      const kl = k.toLowerCase();
+      if (!kl.includes("session") && !kl.includes("auth") && !kl.includes("login") && !kl.includes("user")) {
         data[k] = localStorage.getItem(k);
       }
     }
     return data;
   }
 
-  async function pushToFirebase(force = false) {
-    if (isSyncing) return;
-    const dump = getAppDataOnly();
-    const dumpStr = JSON.stringify(dump);
-    if (!force && (dumpStr === lastLocalSnapshot || Object.keys(dump).length === 0)) return;
-
-    isSyncing = true;
+  async function uploadData() {
+    if (isBusy) return;
+    isBusy = true;
     statusEl.style.color = "#facc15";
-    statusEl.innerText = "Saving...";
+    statusEl.innerText = "Uploading...";
     try {
+      const dump = getCleanData();
       const res = await fetch(FIREBASE_URL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: dumpStr
+        body: JSON.stringify(dump)
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      lastLocalSnapshot = dumpStr;
       statusEl.style.color = "#4ade80";
       statusEl.innerText = "Saved ✅";
     } catch (e) {
       statusEl.style.color = "#f87171";
       statusEl.innerText = "Err: " + e.message;
     } finally {
-      isSyncing = false;
+      isBusy = false;
     }
   }
 
-  async function pullFromFirebase(manual = false) {
-    if (isSyncing) return;
-    isSyncing = true;
-    if (manual) {
-      statusEl.style.color = "#facc15";
-      statusEl.innerText = "Syncing...";
-    }
+  async function downloadData() {
+    if (isBusy) return;
+    isBusy = true;
+    statusEl.style.color = "#facc15";
+    statusEl.innerText = "Syncing...";
     try {
       const res = await fetch(FIREBASE_URL);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const cloudData = await res.json();
-      if (!cloudData || typeof cloudData !== "object") {
-        statusEl.style.color = "#fb923c";
-        statusEl.innerText = "Empty";
-        isSyncing = false;
-        return;
-      }
-
-      const cloudStr = JSON.stringify(cloudData);
-      const currentLocalStr = JSON.stringify(getAppDataOnly());
-
-      if (cloudStr !== currentLocalStr) {
-        Object.keys(cloudData).forEach(k => {
-          if (!k.toLowerCase().includes("session") && !k.toLowerCase().includes("auth") && !k.toLowerCase().includes("login")) {
-            localStorage.setItem(k, cloudData[k]);
-          }
-        });
-        lastLocalSnapshot = cloudStr;
+      if (cloudData && typeof cloudData === "object") {
+        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
         if (typeof refreshAll === "function") refreshAll();
         statusEl.style.color = "#4ade80";
-        statusEl.innerText = "Updated ✅";
-      } else {
-        lastLocalSnapshot = cloudStr;
-        statusEl.style.color = "#4ade80";
         statusEl.innerText = "Synced ✅";
+      } else {
+        statusEl.style.color = "#fb923c";
+        statusEl.innerText = "Empty";
       }
     } catch (e) {
       statusEl.style.color = "#f87171";
       statusEl.innerText = "Err: " + e.message;
     } finally {
-      isSyncing = false;
+      isBusy = false;
     }
   }
 
-  document.getElementById("rcPushBtn").onclick = () => pushToFirebase(true);
-  document.getElementById("rcPullBtn").onclick = () => pullFromFirebase(true);
-
-  // লগইন করার পর যেন সিঙ্ক চলে, তাই ৫ সেকেন্ড পর শুরু হবে
-  setTimeout(() => {
-    lastLocalSnapshot = JSON.stringify(getAppDataOnly());
-    setInterval(() => {
-      const nowStr = JSON.stringify(getAppDataOnly());
-      if (nowStr !== lastLocalSnapshot && Object.keys(getAppDataOnly()).length > 0) {
-        pushToFirebase(false);
-      }
-    }, 4000);
-  }, 5000);
+  document.getElementById("rcPushBtn").onclick = uploadData;
+  document.getElementById("rcPullBtn").onclick = downloadData;
 })();
 </script>
+
+
 
 
 
