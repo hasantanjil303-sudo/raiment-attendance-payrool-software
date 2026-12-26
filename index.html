@@ -1531,5 +1531,60 @@
     checkSession();
     refreshAll();
   </script>
-</body>
+<!-- Firebase Realtime Cloud Sync Script -->
+<script>
+(function() {
+  const FIREBASE_URL = "https://raiment-calif-sync-default-rtdb.firebaseio.com/raiment_calif_data.json";
+  let lastCloudHash = "";
+  let isSyncing = false;
+
+  async function pushToCloud() {
+    if (isSyncing) return;
+    const allData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      allData[k] = localStorage.getItem(k);
+    }
+    const currentHash = JSON.stringify(allData);
+    if (currentHash === lastCloudHash || Object.keys(allData).length === 0) return;
+
+    try {
+      await fetch(FIREBASE_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: currentHash
+      });
+      lastCloudHash = currentHash;
+    } catch (e) {
+      console.error("Cloud Push Error:", e);
+    }
+  }
+
+  async function pullFromCloud() {
+    try {
+      const res = await fetch(FIREBASE_URL);
+      const cloudData = await res.json();
+      if (!cloudData || typeof cloudData !== "object") return;
+
+      const cloudHash = JSON.stringify(cloudData);
+      if (cloudHash !== lastCloudHash) {
+        isSyncing = true;
+        localStorage.clear();
+        Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
+        lastCloudHash = cloudHash;
+        isSyncing = false;
+        location.reload();
+      }
+    } catch (e) {
+      console.error("Cloud Pull Error:", e);
+    }
+  }
+
+  setInterval(pushToCloud, 2000);
+  setInterval(pullFromCloud, 4000);
+  window.addEventListener("load", pullFromCloud);
+})();
+</script>
+
+  </body>
 </html>
