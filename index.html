@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RAIMENT CALIF | Attendance &amp; Payroll</title>
+  <style>
+    :root{--teal:#087e78;--ink:#203238;--muted:#63757a;--bg:#f3f7f7;--line:#dce6e6}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font:15px "Segoe UI",Arial,sans-serif;color:var(--ink)}
+    header{background:linear-gradient(120deg,#075d59,#0b9188);color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h1{margin:0;font-size:25px;letter-spacing:1px}
+    header p{margin:5px 0 0;opacity:.9}
+    .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .sync-badge{background:#ffffff24;border:1px solid #ffffff4d;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+    main{max-width:1200px;margin:22px auto;padding:0 16px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    button,.btn{border:0;border-radius:8px;background:var(--teal);color:white;padding:10px 14px;cursor:pointer;font-weight:600;transition:opacity .15s}
+    button:hover{opacity:.92}
+    button.secondary{background:#e3eeee;color:#155c59}
+    button.danger{background:#b74646}
+    button.logout{background:#ffffff2e;border:1px solid #ffffff66;padding:7px 12px;font-size:13px}
+    .tab.active{background:#164f4c;color:#fff}
+    .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #173c3c0a}
+    h2{font-size:19px;margin:0 0 14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+    input,select,textarea{width:100%;padding:10px;border:1px solid #cbd9d9;border-radius:7px;background:white;color:var(--ink)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .action-btns{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+    .action-btns button{padding:7px 11px;font-size:13px}
+    table{border-collapse:collapse;width:100%;min-width:680px}
+    th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:14px}
+    th{background:#edf5f4;color:#245d59}
+    .tablewrap{overflow:auto}
+    .hidden{display:none!important}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .stat{background:#edf6f5;border-radius:10px;padding:15px}
+    .stat b{display:block;font-size:24px;color:#087e78;margin-top:6px}
+    .note{font-size:13px;color:var(--muted);line-height:1.5}
+    .ok{color:#087e50;font-weight:600}
+    .err{color:#b74646;font-weight:600}
+    .warn{color:#b56a12;font-weight:600}
+    .filter-bar{background:#f7fbfb;border:1px solid #d5e6e5;border-radius:10px;padding:12px;margin-bottom:14px}
+    .status{font-weight:700}.present{color:#087e50}.absent{color:#b74646}.late{color:#b56a12}
+    .lock-badge{display:inline-block;background:#e6f4f1;color:#0b5d56;border:1px solid #b6dfd8;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;margin-left:6px}
+    .in-badge{display:inline-block;background:#e6f7ee;color:#0b6e3d;border:1px solid #9edcb9;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:700}
+    .out-badge{display:inline-block;background:#e8f1fd;color:#174fa0;border:1px solid #a6c8f5;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:700}
+    .mid-badge{display:inline-block;background:#fff4e0;color:#9a5708;border:1px solid #f0c97d;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:600;margin-left:4px}
+    .login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#075d59,#0b9188);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .login-box{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:360px;box-shadow:0 12px 30px #00000033}
+    .login-box h2{margin:0 0 6px;color:#075d59}
+    .login-box .note{margin:0 0 18px}
+    .login-box div{margin-bottom:12px}
+    .login-box button{width:100%;padding:11px}
+    .modal-backdrop{position:fixed;inset:0;background:#00000066;display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+    .modal-card{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:560px;box-shadow:0 14px 36px #00000040}
+    .modal-card h3{margin:0 0 14px;color:#075d59}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <h2>RAIMENT CALIF</h2>
+      <p class="note">Attendance &amp; Payroll-এ প্রবেশ করতে লগইন করুন</p>
+      <form id="loginForm" onsubmit="return doLogin(event)">
+        <div><label>Username</label><input id="loginUser" placeholder="Username" autocomplete="username"></div>
+        <div><label>Password</label><input id="loginPass" type="password" placeholder="Password" autocomplete="current-password"></div>
+        <button type="submit">Login</button>
+      </form>
+      <p id="loginErr" class="note err" style="margin-top:10px"></p>
+      <p class="note" style="margin-top:12px">Default: <b>admin</b> / <b>1234</b> (লগইন করে Settings থেকে পরিবর্তন করুন)</p>
+    </div>
+  </div>
+
+  <div id="appWrap" class="hidden">
+    <header>
+      <div>
+        <h1>RAIMENT CALIF</h1>
+        <p>ATTENDANCE MANAGEMENT &amp; PAYROLL</p>
+      </div>
+      <div class="header-right">
+        <div id="syncStatus" class="sync-badge">Cloud Sync: Local Mode</div>
+        <button type="button" class="logout" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="tab secondary" data-tab="employees">Employees</button>
+        <button type="button" class="tab secondary" data-tab="attendance">Attendance</button>
+        <button type="button" class="tab secondary" data-tab="payroll">Payroll Sheet (Editable)</button>
+        <button type="button" class="tab secondary" data-tab="device">ZKTeco Live / Import</button>
+        <button type="button" class="tab secondary" data-tab="settings">Settings</button>
+      </div>
+
+      <section id="dashboard" class="view">
+        <div class="panel">
+          <h2>সর্বশেষ দিনের সারাংশ (<span id="dashDateLabel">-</span>)</h2>
+          <div class="stats">
+            <div class="stat">মোট কর্মচারী<b id="sEmployees">0</b></div>
+            <div class="stat">Present<b id="sPresent">0</b></div>
+            <div class="stat">Absent<b id="sAbsent">0</b></div>
+            <div class="stat">Late<b id="sLate">0</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>শুরু করার নিয়ম</h2>
+          <p class="note">১) Employees থেকে কর্মচারী যোগ করুন। ২) ZKTeco Live / Import থেকে Excel (.xlsx/.xls), Word (.doc/.docx) বা CSV ফাইল ইমপোর্ট করুন অথবা মেশিনের IP সেট করে <b>zk_bridge.js</b> চালু করুন। ৩) Attendance ট্যাবে তারিখ ফিল্টার করে <b>ZKTime Color Excel Export (.xls)</b> ডাউনলোড করুন। ৪) Salary / Payroll-এ একক বা সকল কর্মচারীর মাসিক বেতন শিট দেখুন।</p>
+        </div>
+      </section>
+
+      <section id="employees" class="view hidden">
+        <div class="panel">
+          <h2>কর্মচারীর তথ্য <span class="lock-badge">Edit বাটন ছাড়া পরিবর্তন লক</span></h2>
+          <div class="grid">
+            <div><label>Employee ID (ZKTeco User ID)</label><input id="eId" placeholder="RC001 বা 101"></div>
+            <div><label>নাম</label><input id="eName" placeholder="কর্মচারীর নাম"></div>
+            <div><label>বিভাগ</label><input id="eDept" placeholder="HR / Production"></div>
+            <div><label>পদবি</label><input id="eRole" placeholder="Officer"></div>
+            <div><label>মাসিক বেতন (৳)</label><input id="eSalary" type="number" min="0" value="0"></div>
+            <div><label>স্ট্যাটাস</label><select id="eStatus"><option>Active</option><option>Inactive</option></select></div>
+          </div>
+          <div class="actions" style="align-items:center;">
+            <button type="button" onclick="addEmployee()">কর্মচারী সংরক্ষণ</button>
+            <select id="empExportFormat" style="width:auto;min-width:140px;padding:9px 10px;">
+              <option value="csv">CSV (.csv)</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="xls">Excel (.xls)</option>
+              <option value="doc">Word (.doc)</option>
+              <option value="docx">Word (.docx)</option>
+            </select>
+            <button type="button" class="secondary" onclick="exportEmployeesMulti()">কর্মচারী Export</button>
+            <input id="empImportFile" type="file" accept=".csv,.xlsx,.xls,.doc,.docx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="importEmployeesFile(event)">
+            <button type="button" class="secondary" onclick="document.getElementById('empImportFile').click()">কর্মচারী Import (CSV/Excel/Word)</button>
+            <button type="button" class="secondary" onclick="syncEmployeesFromAttendance()">Attendance থেকে Employee Sync</button>
+          </div>
+          <p id="empImportMsg" class="note" style="margin-top:8px"></p>
+        </div>
+        <div class="panel">
+          <h2>কর্মচারী তালিকা</h2>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>ID</th><th>নাম</th><th>বিভাগ</th><th>পদবি</th><th>বেতন</th><th>স্ট্যাটাস</th><th>Action</th></tr></thead>
+              <tbody id="employeeRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="attendance" class="view hidden">
+        <div class="panel">
+          <h2>দৈনিক হাজিরা এন্ট্রি</h2>
+          <div class="grid">
+            <div><label>তারিখ</label><input id="aDate" type="date"></div>
+            <div><label>Employee ID</label><select id="aEmp"><option value="">নির্বাচন করুন</option></select></div>
+            <div><label>In Time</label><input id="aIn" type="time"></div>
+            <div><label>Out Time</label><input id="aOut" type="time"></div>
+            <div><label>Status</label><select id="aStatus"><option>Present</option><option>Late</option><option>Absent</option><option>Half Day</option><option>Leave</option><option>Holiday</option></select></div>
+            <div><label>Late (মিনিট)</label><input id="aLate" type="number" min="0" value="0"></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="addAttendance()">হাজিরা সংরক্ষণ</button>
+            <button type="button" class="secondary" onclick="fixSameInOutRecords()">Fix Same Time (1st In / Last Out)</button>
+            <button type="button" class="secondary" onclick="exportAttendance()">Attendance CSV Export</button>
+            <button type="button" onclick="exportZKTecoColorExcel()">ZKTime Color Excel Export (.xls)</button>
+          </div>
+          <p id="attFixMsg" class="note" style="margin-top:8px"></p>
+        </div>
+
+        <div class="panel">
+          <h2>হাজিরা রেকর্ড <span class="in-badge">In Time</span> <span class="out-badge">Out Time</span> <span class="lock-badge" id="attCountBadge">0 টি রেকর্ড</span></h2>
+          <div class="filter-bar">
+            <div class="grid">
+              <div>
+                <label>তারিখ ফিল্টার (Date Filter)</label>
+                <input id="filterAttDate" type="date" onchange="renderAttendance()">
+              </div>
+              <div>
+                <label>ID বা নাম দিয়ে খুঁজুন</label>
+                <input id="filterAttSearch" placeholder="যেমন: 447 বা JESMIN" oninput="renderAttendance()">
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:8px">
+                <button type="button" class="secondary" onclick="clearAttFilters()">সব তারিখ দেখুন</button>
+              </div>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>#</th><th>তারিখ</th><th>ID</th><th>নাম</th><th>In Time</th><th>Out Time</th><th>Status</th><th>Late</th><th></th></tr></thead>
+              <tbody id="attendanceRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="payroll" class="view hidden">
+        <div class="panel">
+          <h2>মাসিক Payroll শিট (সরাসরি Edit করা যাবে) <span class="lock-badge">10. OCTOBER.xlsx থেকে ID মিলিয়ে Auto বসানো</span></h2>
+          <p class="note">নিচের টেবিলে <b>Worker/Staff, ID, Name, Designation, Present, Absent, Gross Salary, OT Hours, OT Rate</b> যেকোনো ঘরে ক্লিক করে সরাসরি এডিট করতে পারবেন। এডিট করার সাথে সাথে <b>OT Amount</b> এবং <b>Net Payable</b> অটোমেটিক হিসাব হয়ে সেভ থাকবে।</p>
+          <div class="grid" style="margin-bottom:12px">
+            <div>
+              <label>ফিল্টার (Category)</label>
+              <select id="prFilterCat" onchange="renderEditablePayroll()">
+                <option value="all">সকল (Worker + Staff)</option>
+                <option value="Worker">Worker শুধু</option>
+                <option value="Staff">Staff শুধু</option>
+              </select>
+            </div>
+            <div>
+              <label>ID বা নাম দিয়ে খুঁজুন</label>
+              <input id="prSearch" placeholder="যেমন: 472 বা বিলকিস" oninput="renderEditablePayroll()">
+            </div>
+            <div>
+              <label>মাস</label>
+              <input id="prMonth" type="month" value="2026-10" onchange="renderEditablePayroll()">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="syncPayrollWithSheet()">10. OCTOBER Sheet থেকে Auto বসান (ID Match)</button>
+            <button type="button" class="secondary" onclick="addBlankPayrollRow()">+ নতুন Row যোগ করুন</button>
+            <button type="button" class="secondary" onclick="exportEditablePayrollExcel()">Excel Export (.xlsx)</button>
+            <button type="button" class="secondary" onclick="window.print()">Print / PDF</button>
+          </div>
+          <p id="prMsg" class="note" style="margin-top:8px"></p>
+        </div>
+
+        <div class="panel">
+          <div class="tablewrap">
+            <table style="min-width:1100px">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Category</th>
+                  <th>ID</th>
+                  <th>Worker Name</th>
+                  <th>Designation</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Gross (৳)</th>
+                  <th>OT Hours</th>
+                  <th>OT Rate (৳/hr)</th>
+                  <th>OT Amount (৳)</th>
+                  <th>Net Payable (৳)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="editablePayrollRows"></tbody>
+              <tfoot id="editablePayrollFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="device" class="view hidden">
+        <div class="panel">
+          <h2>ZKTeco Live Real-Time Connection (Same Wi-Fi) <span class="lock-badge">Auto Sync</span></h2>
+          <p class="note">ব্রাউজার সরাসরি ফিঙ্গার মেশিনের Port 4370-এ কানেক্ট করতে পারে না। তাই নিচের <b>Download zk_bridge.js</b> বাটনে ক্লিক করে ফাইলটি নামিয়ে কম্পিউটারে চালালে রিয়েল-টাইম ফিঙ্গারপ্রিন্ট সরাসরি এই ফাইলে অটো আপডেট হবে।</p>
+          <div class="grid">
+            <div><label>ZKTeco Device IP</label><input id="zkIp" placeholder="192.168.1.201"></div>
+            <div><label>Port (Default: 4370)</label><input id="zkPort" type="number" value="4370"></div>
+            <div><label>Office Start Time (Late হিসাব)</label><input id="zkStart" type="time" value="09:00"></div>
+            <div><label>Local Bridge URL</label><input id="zkBridge" placeholder="http://localhost:3000"></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="saveZkConfig()">Save Device Config</button>
+            <button type="button" class="secondary" onclick="testZkConnection()">Test &amp; Sync Now</button>
+            <button type="button" class="secondary" id="autoSyncBtn" onclick="toggleAutoSync()">Start Auto Sync (10s)</button>
+            <button type="button" class="secondary" onclick="downloadBridgeScript()">Download zk_bridge.js</button>
+          </div>
+          <p id="zkMsg" class="note" style="margin-top:10px"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Excel / Word (.doc, .docx) / CSV Attendance Import <span class="lock-badge">Smart In/Out &amp; Multi-Punch</span></h2>
+          <p class="note">
+            সাপোর্টেড ফাইল: <b>Excel (.xlsx, .xls)</b>, <b>Word (.doc, .docx)</b> এবং <b>CSV (.csv)</b>।<br>
+            ইমপোর্ট করলে <span class="in-badge">In Time</span> ও <span class="out-badge">Out Time</span> আলাদা রঙে সাজবে এবং আগের তারিখের ডেটার সাথে নতুন তারিখের ডেটা যুক্ত হবে।
+          </p>
+          <div class="grid">
+            <div>
+              <label>ফাইল নির্বাচন করুন (.xlsx, .xls, .doc, .docx, .csv)</label>
+              <input id="importFile" type="file" accept=".csv,.xlsx,.xls,.doc,.docx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="importAnyFile()">Import File</button>
+            <button type="button" class="secondary" onclick="downloadTemplate()">CSV Template</button>
+            <button type="button" class="secondary" onclick="downloadExcelTemplate()">Excel Template (.xlsx)</button>
+          </div>
+          <p id="importMsg" class="note" style="margin-top:10px"></p>
+        </div>
+      </section>
+
+      <section id="settings" class="view hidden">
+        <div class="panel">
+          <h2>Username ও Password পরিবর্তন</h2>
+          <p class="note">এখানে নতুন Username ও Password সেট করুন। পরিবর্তন করলে তা সাথে সাথে সেভ হবে এবং পরের বার লগইন করতে নতুন তথ্য লাগবে।</p>
+          <div class="grid">
+            <div><label>বর্তমান Password</label><input id="curPass" type="password" placeholder="বর্তমান Password"></div>
+            <div><label>নতুন Username</label><input id="newUser" placeholder="নতুন Username"></div>
+            <div><label>নতুন Password</label><input id="newPass" type="password" placeholder="নতুন Password"></div>
+            <div><label>Confirm নতুন Password</label><input id="confPass" type="password" placeholder="আবার লিখুন"></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="changeCredentials()">Update Username &amp; Password</button>
+          </div>
+          <p id="credMsg" class="note" style="margin-top:10px"></p>
+        </div>
+      </section>
+
+      <div id="editEmpModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <h3>কর্মচারীর তথ্য সম্পাদনা (Edit Employee)</h3>
+          <input type="hidden" id="editEmpOrigId">
+          <div class="grid">
+            <div><label>Employee ID</label><input id="editEmpId" placeholder="RC001"></div>
+            <div><label>নাম</label><input id="editEmpName" placeholder="কর্মচারীর নাম"></div>
+            <div><label>বিভাগ</label><input id="editEmpDept" placeholder="HR / Production"></div>
+            <div><label>পদবি</label><input id="editEmpRole" placeholder="Officer"></div>
+            <div><label>মাসিক বেতন (৳)</label><input id="editEmpSalary" type="number" min="0" value="0"></div>
+            <div><label>স্ট্যাটাস</label><select id="editEmpStatus"><option>Active</option><option>Inactive</option></select></div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="saveEditedEmployee()">আপডেট সংরক্ষণ</button>
+            <button type="button" class="secondary" onclick="closeEditEmployee()">বাতিল</button>
+          </div>
+        </div>
+      </div>
+
+      <footer>RAIMENT CALIF • Attendance &amp; Payroll</footer>
+    </main>
+  </div>
+
+  <script>
+    const memStore = {};
+    const storageOk = (() => {
+      try { const k = "__rc_t__"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }
+      catch { return false; }
+    })();
+    const localGet = (k, def = "[]") => {
+      try {
+        const raw = storageOk ? localStorage.getItem("rc_" + k) : memStore["rc_" + k];
+        return JSON.parse(raw || def);
+      } catch { return JSON.parse(def); }
+    };
+    const localPut = (k, v) => {
+      try {
+        const s = JSON.stringify(v);
+        if (storageOk) localStorage.setItem("rc_" + k, s);
+        else memStore["rc_" + k] = s;
+      } catch {}
+    };
+
+    let auth = localGet("auth", '{"user":"admin","pass":"1234"}');
+    if (!auth.user || !auth.pass) { auth = { user: "admin", pass: "1234" }; localPut("auth", auth); }
+
+    function checkSession() {
+      let logged = false;
+      try { logged = sessionStorage.getItem("rc_logged") === "1"; } catch { logged = !!memStore.rc_logged; }
+      document.getElementById("loginScreen").classList.toggle("hidden", logged);
+      document.getElementById("appWrap").classList.toggle("hidden", !logged);
+    }
+
+    function doLogin(event) {
+      if (event) event.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === auth.user && p === auth.pass) {
+        try { sessionStorage.setItem("rc_logged", "1"); } catch { memStore.rc_logged = "1"; }
+        document.getElementById("loginErr").textContent = "";
+        checkSession();
+      } else {
+        document.getElementById("loginErr").textContent = "Username বা Password সঠিক নয়!";
+      }
+      return false;
+    }
+
+    function doLogout() {
+      try { sessionStorage.removeItem("rc_logged"); } catch { delete memStore.rc_logged; }
+      document.getElementById("loginPass").value = "";
+      checkSession();
+    }
+
+    function changeCredentials() {
+      const cur = document.getElementById("curPass").value;
+      const nu = document.getElementById("newUser").value.trim();
+      const np = document.getElementById("newPass").value;
+      const cp = document.getElementById("confPass").value;
+      const msg = document.getElementById("credMsg");
+      if (cur !== auth.pass) { msg.className = "note err"; msg.textContent = "বর্তমান Password ভুল!"; return; }
+      if (!nu) { msg.className = "note err"; msg.textContent = "নতুন Username দিন!"; return; }
+      if (np.length < 4) { msg.className = "note err"; msg.textContent = "নতুন Password কমপক্ষে ৪ অক্ষরের হতে হবে!"; return; }
+      if (np !== cp) { msg.className = "note err"; msg.textContent = "নতুন Password ও Confirm Password মিলছে না!"; return; }
+      auth = { user: nu, pass: np };
+      localPut("auth", auth);
+      ["curPass", "newUser", "newPass", "confPass"].forEach((id) => document.getElementById(id).value = "");
+      msg.className = "note ok";
+      msg.textContent = `সফলভাবে আপডেট হয়েছে! নতুন Username: ${nu}`;
+    }
+
+    let employees = localGet("employees");
+
+    const DEFAULT_EMPLOYEES = [{"id": "444", "name": "HASNA HENA", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "447", "name": "JESMIN", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "472", "name": "BILKIS", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "480", "name": "DOLI", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "482", "name": "NUR-NAHAR", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "483", "name": "SONIYA", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "485", "name": "MAIMUNA", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "500", "name": "FATEMA AKTER", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "534", "name": "Ajima", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "538", "name": "AMENA", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "540", "name": "EMRAN", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "544", "name": "SHAMIYA", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "549", "name": "YASIN HRIDOY", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "557", "name": "Nasima.;Begum", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "559", "name": "Farjana", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "1006", "name": "MR JAMAL", "dept": "RAIMENT CALIF", "role": "SAMPLE INCHARGE", "salary": 0, "status": "Active"}, {"id": "1008", "name": "MR KABIR", "dept": "RAIMENT CALIF", "role": "INCHARGE SEWING", "salary": 0, "status": "Active"}, {"id": "1012", "name": "MR RASHED", "dept": "RAIMENT CALIF", "role": "STORE INCHARGE", "salary": 0, "status": "Active"}, {"id": "1019", "name": "RIFAT HAWLADER", "dept": "RAIMENT CALIF", "role": "DYEING QC", "salary": 0, "status": "Active"}, {"id": "1025", "name": "MR RAIHAN", "dept": "RAIMENT CALIF", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "1001", "name": "Rifat", "dept": "ADMIN", "role": "ASST MERCHENDISER", "salary": 0, "status": "Active"}, {"id": "1021", "name": "FARIDER RAHMAN", "dept": "ADMIN", "role": "SECURITY GAURD", "salary": 0, "status": "Active"}, {"id": "481", "name": "MIRAJUL ISLAM", "dept": "CUTTING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "493", "name": "ASADUL ISLAM", "dept": "CUTTING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "510", "name": "AHAD", "dept": "CUTTING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "529", "name": "AMIRUL ISLAM", "dept": "CUTTING", "role": "SIJER MAN", "salary": 0, "status": "Active"}, {"id": "1028", "name": "MD JALIL", "dept": "CUTTING", "role": "CUTTING INCHARGE", "salary": 0, "status": "Active"}, {"id": "8", "name": "MORIOM", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "413", "name": "MARUF FAKIR", "dept": "SEWING", "role": "OPERATOR", "salary": 0, "status": "Active"}, {"id": "437", "name": "Shumaiya", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "484", "name": "RAJIYA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "491", "name": "SHAHALOM", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "504", "name": "SHANTO", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "506", "name": "MIM AKTER", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "507", "name": "TISHA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "512", "name": "ISRN AKTER NIPA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "518", "name": "SHORIFA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "519", "name": "Bokula", "dept": "SEWING", "role": "Helper", "salary": 0, "status": "Active"}, {"id": "523", "name": "SONIYA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "525", "name": "RABBY", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "526", "name": "KAWSAR", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "527", "name": "MARUF-2", "dept": "SEWING", "role": "OPERATOR", "salary": 0, "status": "Active"}, {"id": "528", "name": "MD SHUJON", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "531", "name": "ASMA KHATUN", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "532", "name": "TANJILA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "537", "name": "LABONNO", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "539", "name": "MD SABBIR KHAN", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "545", "name": "RINA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "548", "name": "SUNNY", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "550", "name": "SADIYA", "dept": "SEWING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "552", "name": "TANJILA", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "554", "name": "MONOAR HOSHEN", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "555", "name": "JHORNA", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "556", "name": "MST.TANIYA AKTER", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "558", "name": "SABBIR", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "560", "name": "RIPA AKTER", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "561", "name": "SHOBUJ", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "563", "name": "MST.MORIOM AKTER", "dept": "SEWING", "role": "OPERATOR", "salary": 0, "status": "Active"}, {"id": "564", "name": "RIYA AKTER", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "565", "name": "BIna Begum", "dept": "SEWING", "role": "helper", "salary": 0, "status": "Active"}, {"id": "570", "name": "MIM _2", "dept": "SEWING", "role": "OPERATOR", "salary": 0, "status": "Active"}, {"id": "582", "name": "NUR JAHAN", "dept": "SEWING", "role": "HELPER", "salary": 0, "status": "Active"}, {"id": "210", "name": "TITHI MONI", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "216", "name": "FAHIMA AKTER", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "448", "name": "SHUMI", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "449", "name": "MARJINA", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "488", "name": "RIFAT", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "492", "name": "SHURJO MUKHI", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "508", "name": "MAHMUDA", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "543", "name": "MD.ALAMIN", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "553", "name": "LABONI AKTER", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}, {"id": "1005", "name": "MD SHOHEL RANA", "dept": "FINISHING", "role": "Staff", "salary": 0, "status": "Active"}];
+    if (!Array.isArray(employees) || employees.length === 0) {
+      employees = DEFAULT_EMPLOYEES.slice();
+      localPut("employees", employees);
+    }
+
+    let attendance = localGet("attendance");
+    let zkCfg = localGet("zkcfg", '{"ip":"192.168.1.201","port":"4370","start":"09:00","bridge":"http://localhost:3000"}');
+    let autoSyncTimer = null;
+    let lastPayrollSheetData = [];
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("aDate").value = today;
+    const pMonthEl = document.getElementById("pMonth"); if (pMonthEl) pMonthEl.value = today.slice(0, 7);
+    const prMonthEl = document.getElementById("prMonth"); if (prMonthEl && !prMonthEl.value) prMonthEl.value = "2026-10";
+
+    document.getElementById("zkIp").value = zkCfg.ip || "192.168.1.201";
+    document.getElementById("zkPort").value = zkCfg.port || 4370;
+    document.getElementById("zkStart").value = zkCfg.start || "09:00";
+    document.getElementById("zkBridge").value = zkCfg.bridge || "http://localhost:3000";
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => { b.classList.remove("active"); b.classList.add("secondary"); });
+        btn.classList.add("active");
+        btn.classList.remove("secondary");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== target));
+        refreshAll();
+      });
+    });
+
+    function parseSmartDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 20000 && val < 90000) {
+        const utcDays = Math.floor(val - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, "0")}-${String(val.getDate()).padStart(2, "0")}`;
+      }
+      let str = String(val).trim();
+      let datePart = str.split(/\s+/)[0];
+      let isoMatch = datePart.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      let slashMatch = datePart.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (slashMatch) {
+        let p1 = parseInt(slashMatch[1], 10);
+        let p2 = parseInt(slashMatch[2], 10);
+        let yr = slashMatch[3].length === 2 ? "20" + slashMatch[3] : slashMatch[3];
+        let month, day;
+        if (p1 > 12 && p2 <= 12) { day = p1; month = p2; }
+        else if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
+        else { month = p1; day = p2; }
+        return `${yr}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function parseSmartTime(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number") {
+        let frac = val % 1;
+        if (frac > 0) {
+          let totalSec = Math.round(frac * 86400);
+          let hh = String(Math.floor(totalSec / 3600) % 24).padStart(2, "0");
+          let mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+          return `${hh}:${mm}`;
+        }
+      }
+      let str = String(val).trim();
+      let timeMatch = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+      if (!timeMatch) return "";
+      let hh = parseInt(timeMatch[1], 10);
+      let mm = timeMatch[2];
+      let ampm = (timeMatch[4] || "").toUpperCase();
+      if (ampm === "PM" && hh < 12) hh += 12;
+      if (ampm === "AM" && hh === 12) hh = 0;
+      return `${String(hh).padStart(2, "0")}:${mm}`;
+    }
+
+    function timeToMinutes(t) {
+      if (!t || !t.includes(":")) return null;
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function calcLateMinutes(inTime) {
+      const startMin = timeToMinutes(zkCfg.start || "09:00");
+      const inMin = timeToMinutes(inTime);
+      if (startMin === null || inMin === null) return 0;
+      return inMin > startMin ? inMin - startMin : 0;
+    }
+
+    function addEmployee() {
+      const id = document.getElementById("eId").value.trim();
+      const name = document.getElementById("eName").value.trim();
+      const dept = document.getElementById("eDept").value.trim();
+      const role = document.getElementById("eRole").value.trim();
+      const salary = Number(document.getElementById("eSalary").value) || 0;
+      const status = document.getElementById("eStatus").value;
+      if (!id || !name) { alert("Employee ID এবং নাম অবশ্যই দিন!"); return; }
+      if (employees.some(e => String(e.id) === id)) {
+        alert("এই Employee ID ইতিমধ্যে আছে! পরিবর্তন করতে তালিকার Edit বাটন ব্যবহার করুন।");
+        return;
+      }
+      employees.push({ id, name, dept, role, salary, status });
+      localPut("employees", employees);
+      ["eId", "eName", "eDept", "eRole"].forEach(i => document.getElementById(i).value = "");
+      document.getElementById("eSalary").value = 0;
+      refreshAll();
+    }
+
+    function openEditEmployee(id) {
+      const emp = employees.find(e => String(e.id) === String(id));
+      if (!emp) return;
+      document.getElementById("editEmpOrigId").value = emp.id;
+      document.getElementById("editEmpId").value = emp.id;
+      document.getElementById("editEmpName").value = emp.name;
+      document.getElementById("editEmpDept").value = emp.dept || "";
+      document.getElementById("editEmpRole").value = emp.role || "";
+      document.getElementById("editEmpSalary").value = emp.salary || 0;
+      document.getElementById("editEmpStatus").value = emp.status || "Active";
+      document.getElementById("editEmpModal").classList.remove("hidden");
+    }
+
+    function closeEditEmployee() {
+      document.getElementById("editEmpModal").classList.add("hidden");
+    }
+
+    function saveEditedEmployee() {
+      const origId = document.getElementById("editEmpOrigId").value;
+      const idx = employees.findIndex(e => String(e.id) === String(origId));
+      if (idx === -1) return;
+      employees[idx] = {
+        id: document.getElementById("editEmpId").value.trim(),
+        name: document.getElementById("editEmpName").value.trim(),
+        dept: document.getElementById("editEmpDept").value.trim(),
+        role: document.getElementById("editEmpRole").value.trim(),
+        salary: Number(document.getElementById("editEmpSalary").value) || 0,
+        status: document.getElementById("editEmpStatus").value
+      };
+      localPut("employees", employees);
+      closeEditEmployee();
+      refreshAll();
+    }
+
+    function deleteEmployee(id) {
+      if (!confirm("আপনি কি নিশ্চিত এই কর্মচারীকে মুছে ফেলতে চান?")) return;
+      employees = employees.filter(e => String(e.id) !== String(id));
+      localPut("employees", employees);
+      refreshAll();
+    }
+
+    function renderEmployees() {
+      const tbody = document.getElementById("employeeRows");
+      tbody.innerHTML = employees.map(e => `
+        <tr>
+          <td><b>${e.id}</b></td>
+          <td>${e.name}</td>
+          <td>${e.dept || "-"}</td>
+          <td>${e.role || "-"}</td>
+          <td>৳${Number(e.salary || 0).toLocaleString()}</td>
+          <td><span class="status ${e.status === 'Active' ? 'present' : 'absent'}">${e.status}</span></td>
+          <td class="action-btns">
+            <button type="button" class="secondary" onclick="openEditEmployee('${e.id}')">Edit</button>
+            <button type="button" class="danger" onclick="deleteEmployee('${e.id}')">Del</button>
+          </td>
+        </tr>
+      `).join("");
+      const opts = '<option value="">নির্বাচন করুন</option>' + employees.map(e => `<option value="${e.id}">${e.id} - ${e.name}</option>`).join("");
+      document.getElementById("aEmp").innerHTML = opts;
+      const pEmpEl = document.getElementById("pEmp"); if (pEmpEl) pEmpEl.innerHTML = opts;
+    }
+
+    function addAttendance() {
+      const date = document.getElementById("aDate").value;
+      const id = document.getElementById("aEmp").value;
+      const inTime = document.getElementById("aIn").value;
+      const outTime = document.getElementById("aOut").value;
+      const status = document.getElementById("aStatus").value;
+      const late = Number(document.getElementById("aLate").value) || 0;
+      if (!date || !id) { alert("তারিখ এবং Employee নির্বাচন করুন!"); return; }
+      const emp = employees.find(e => String(e.id) === String(id));
+      const name = emp ? emp.name : id;
+      const idx = attendance.findIndex(a => a.date === date && String(a.id) === String(id));
+      const rec = { date, id, name, inTime, outTime, status, late, punches: [inTime, outTime].filter(Boolean) };
+      if (idx >= 0) attendance[idx] = rec;
+      else attendance.push(rec);
+      localPut("attendance", attendance);
+      refreshAll();
+    }
+
+    function deleteAttendance(index) {
+      attendance.splice(index, 1);
+      localPut("attendance", attendance);
+      refreshAll();
+    }
+
+    function fixSameInOutRecords() {
+      let fixedCount = 0;
+      attendance.forEach(rec => {
+        if (rec.punches && rec.punches.length > 1) {
+          const sorted = [...new Set(rec.punches)].sort();
+          rec.inTime = sorted[0];
+          rec.outTime = sorted.length > 1 ? sorted[sorted.length - 1] : "";
+          rec.punches = rec.outTime ? [rec.inTime, rec.outTime] : [rec.inTime];
+          rec.late = calcLateMinutes(rec.inTime);
+          rec.status = rec.late > 0 ? "Late" : "Present";
+          fixedCount++;
+        } else if (rec.inTime && rec.outTime && rec.inTime === rec.outTime) {
+          rec.outTime = "";
+          fixedCount++;
+        }
+      });
+      localPut("attendance", attendance);
+      document.getElementById("attFixMsg").className = "note ok";
+      document.getElementById("attFixMsg").textContent = `${fixedCount}টি রেকর্ডের ১ম ফিঙ্গার (In) এবং সর্বশেষ ফিঙ্গার (Out) ঠিক করা হয়েছে।`;
+      refreshAll();
+    }
+
+    function processImportedRows(rows) {
+      const msg = document.getElementById("importMsg");
+      if (!rows || !rows.length) {
+        msg.className = "note err";
+        msg.textContent = "ফাইলে কোনো ডেটা পাওয়া যায়নি!";
+        return;
+      }
+      const grouped = {};
+      let validPunchCount = 0;
+      let importedDates = new Set();
+
+      rows.forEach(row => {
+        const norm = {};
+        Object.keys(row).forEach(k => { norm[k.trim().toLowerCase()] = row[k]; });
+        const rawId = norm["no."] ?? norm["no"] ?? norm["id number"] ?? norm["id"] ?? norm["emp id"] ?? norm["user id"] ?? norm["ac-no."] ?? norm["pin"] ?? "";
+        const empId = String(rawId).trim();
+        if (!empId || empId.toLowerCase() === "no." || empId.toLowerCase() === "id") return;
+        const rawName = String(norm["name"] ?? norm["employee name"] ?? "").trim();
+        const rawDateTime = norm["date/time"] ?? norm["datetime"] ?? norm["time"] ?? norm["date"] ?? norm["checktime"] ?? "";
+        const rawSeparateTime = norm["in time"] ?? norm["punch time"] ?? "";
+        const rawOutTime = norm["out time"] ?? "";
+        let parsedDate = parseSmartDate(rawDateTime) || parseSmartDate(norm["date"]);
+        if (!parsedDate) return;
+        let parsedTime = parseSmartTime(rawDateTime) || parseSmartTime(rawSeparateTime);
+        let parsedOut = parseSmartTime(rawOutTime);
+        const key = `${parsedDate}__${empId}`;
+        if (!grouped[key]) grouped[key] = { date: parsedDate, id: empId, name: rawName, punches: [] };
+        if (!grouped[key].name && rawName) grouped[key].name = rawName;
+        if (parsedTime) grouped[key].punches.push(parsedTime);
+        if (parsedOut) grouped[key].punches.push(parsedOut);
+        importedDates.add(parsedDate);
+        validPunchCount++;
+      });
+
+      if (validPunchCount === 0) {
+        msg.className = "note err";
+        msg.textContent = "ফাইল থেকে সঠিক Date বা Employee ID পড়া যায়নি! কলামের নাম (No./ID, Name, Date/Time) চেক করুন।";
+        return;
+      }
+
+      Object.values(grouped).forEach(g => {
+        const emp = employees.find(e => String(e.id) === String(g.id));
+        const finalName = emp ? emp.name : (g.name || g.id);
+        const existingIdx = attendance.findIndex(a => a.date === g.date && String(a.id) === String(g.id));
+        let allPunches = [...g.punches];
+        if (existingIdx >= 0 && Array.isArray(attendance[existingIdx].punches)) {
+          allPunches = allPunches.concat(attendance[existingIdx].punches);
+        } else if (existingIdx >= 0) {
+          if (attendance[existingIdx].inTime) allPunches.push(attendance[existingIdx].inTime);
+          if (attendance[existingIdx].outTime) allPunches.push(attendance[existingIdx].outTime);
+        }
+        const uniqueSorted = [...new Set(allPunches.filter(Boolean))].sort();
+        const inTime = uniqueSorted[0] || "";
+        const outTime = uniqueSorted.length > 1 ? uniqueSorted[uniqueSorted.length - 1] : "";
+        const late = calcLateMinutes(inTime);
+        const status = inTime ? (late > 0 ? "Late" : "Present") : "Absent";
+        const record = { date: g.date, id: g.id, name: finalName, inTime, outTime, status, late, punches: uniqueSorted };
+        if (existingIdx >= 0) attendance[existingIdx] = record;
+        else attendance.push(record);
+      });
+
+      attendance.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
+      localPut("attendance", attendance);
+      const sortedDates = [...importedDates].sort();
+      const latestImported = sortedDates[sortedDates.length - 1];
+      document.getElementById("filterAttDate").value = latestImported;
+      msg.className = "note ok";
+      msg.textContent = `সফলভাবে ${validPunchCount}টি পাঞ্চ ইমপোর্ট হয়েছে! যুক্ত হওয়া তারিখ: ${sortedDates.join(", ")}`;
+      refreshAll();
+    }
+
+    async function importAnyFile() {
+      const fileInput = document.getElementById("importFile");
+      const file = fileInput.files[0];
+      if (!file) { alert("প্রথমে একটি ফাইল নির্বাচন করুন!"); return; }
+      const name = file.name.toLowerCase();
+      try {
+        if (name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv")) {
+          const data = await file.arrayBuffer();
+          const wb = XLSX.read(data, { type: "array", cellDates: false });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          processImportedRows(jsonRows);
+        } else if (name.endsWith(".docx") || name.endsWith(".doc")) {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          const lines = result.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const parsedRows = [];
+          lines.forEach(line => {
+            const parts = line.split(/\t+|\s{2,}/);
+            if (parts.length >= 3) {
+              parsedRows.push({ "ID": parts[0], "Name": parts[1], "Date/Time": parts.slice(2).join(" ") });
+            }
+          });
+          processImportedRows(parsedRows);
+        }
+      } catch (err) {
+        document.getElementById("importMsg").className = "note err";
+        document.getElementById("importMsg").textContent = "ফাইল পড়তে সমস্যা হয়েছে: " + err.message;
+      }
+    }
+
+    function getFilteredAttendance() {
+      const fDate = document.getElementById("filterAttDate").value;
+      const fSearch = document.getElementById("filterAttSearch").value.trim().toLowerCase();
+      return attendance.filter(r => {
+        const matchDate = !fDate || r.date === fDate;
+        const matchSearch = !fSearch || String(r.id).toLowerCase().includes(fSearch) || String(r.name).toLowerCase().includes(fSearch);
+        return matchDate && matchSearch;
+      });
+    }
+
+    function clearAttFilters() {
+      document.getElementById("filterAttDate").value = "";
+      document.getElementById("filterAttSearch").value = "";
+      renderAttendance();
+    }
+
+    function renderAttendance() {
+      const tbody = document.getElementById("attendanceRows");
+      const filtered = getFilteredAttendance();
+      const sortedList = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || (a.inTime || "").localeCompare(b.inTime || ""));
+      document.getElementById("attCountBadge").textContent = `${sortedList.length} টি রেকর্ড`;
+      tbody.innerHTML = sortedList.map((r, i) => {
+        const realIdx = attendance.indexOf(r);
+        const extraPunches = (r.punches && r.punches.length > 2) ? `<span class="mid-badge">${r.punches.length} punches</span>` : "";
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><b>${r.date}</b></td>
+            <td>${r.id}</td>
+            <td>${r.name}</td>
+            <td>${r.inTime ? `<span class="in-badge">${r.inTime}</span>` : "-"}</td>
+            <td>${r.outTime ? `<span class="out-badge">${r.outTime}</span>` : "-"} ${extraPunches}</td>
+            <td><span class="status ${r.status === 'Present' ? 'present' : r.status === 'Late' ? 'late' : 'absent'}">${r.status}</span></td>
+            <td>${r.late || 0}m</td>
+            <td><button type="button" class="danger" style="padding:5px 9px;font-size:12px" onclick="deleteAttendance(${realIdx})">X</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportZKTecoColorExcel() {
+      const listToExport = getFilteredAttendance();
+      if (!listToExport.length) { alert("এক্সপোর্ট করার মতো কোনো হাজিরা রেকর্ড নেই!"); return; }
+      const sorted = [...listToExport].sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
+      let rowsHtml = "";
+      sorted.forEach(r => {
+        if (r.inTime) {
+          rowsHtml += `<tr style="background-color:#CCF5FF;"><td>RAIMENT CALIF</td><td>${r.name}</td><td>${r.id}</td><td>${r.date} ${r.inTime}:00</td><td>C/In</td><td>${r.status}</td><td>${r.late || 0}</td></tr>`;
+        }
+        if (r.outTime) {
+          rowsHtml += `<tr style="background-color:#FFFFCC;"><td>RAIMENT CALIF</td><td>${r.name}</td><td>${r.id}</td><td>${r.date} ${r.outTime}:00</td><td>C/Out</td><td>${r.status}</td><td>${r.late || 0}</td></tr>`;
+        }
+        if (!r.inTime && !r.outTime) {
+          rowsHtml += `<tr><td>RAIMENT CALIF</td><td>${r.name}</td><td>${r.id}</td><td>${r.date}</td><td>-</td><td>${r.status}</td><td>0</td></tr>`;
+        }
+      });
+      const fDate = document.getElementById("filterAttDate").value || new Date().toISOString().slice(0, 10);
+      const excelDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table border="1" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr style="background-color:#D9E1F2;font-weight:bold;"><th>Department</th><th>Name</th><th>No.</th><th>Date/Time</th><th>Status</th><th>Attendance</th><th>Late (Min)</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+      const blob = new Blob([excelDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `RAIMENT_CALIF_ZKTime_Color_${fDate}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAttendance() {
+      const ws = XLSX.utils.json_to_sheet(getFilteredAttendance());
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+      XLSX.writeFile(wb, `RAIMENT_CALIF_Attendance_${today}.csv`);
+    }
+
+
+    function exportEmployeesMulti() {
+      const fmt = (document.getElementById("empExportFormat") && document.getElementById("empExportFormat").value) || "csv";
+      const rows = employees.map(e => ({
+        "ID": e.id,
+        "Name": e.name,
+        "Department": e.dept || "",
+        "Designation": e.role || "",
+        "Salary": Number(e.salary || 0),
+        "Status": e.status || "Active"
+      }));
+
+      if (fmt === "csv") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Employees");
+        XLSX.writeFile(wb, `RAIMENT_CALIF_Employees_${today}.csv`);
+      } else if (fmt === "xlsx") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Employees");
+        XLSX.writeFile(wb, `RAIMENT_CALIF_Employees_${today}.xlsx`);
+      } else if (fmt === "xls") {
+        const tableRows = rows.map(r => `<tr><td>${r.ID}</td><td>${r.Name}</td><td>${r.Department}</td><td>${r.Designation}</td><td>${r.Salary}</td><td>${r.Status}</td></tr>`).join("");
+        const xlsDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table border="1" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr style="background-color:#D9E1F2;font-weight:bold;"><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Salary</th><th>Status</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
+        const blob = new Blob([xlsDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `RAIMENT_CALIF_Employees_${today}.xls`;
+        a.click();
+      } else if (fmt === "doc" || fmt === "docx") {
+        const tableRows = rows.map(r => `<tr><td>${r.ID}</td><td>${r.Name}</td><td>${r.Department}</td><td>${r.Designation}</td><td>${r.Salary}</td><td>${r.Status}</td></tr>`).join("");
+        const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><title>RAIMENT CALIF Employees</title></head><body><h2>RAIMENT CALIF - Employee List (${today})</h2><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:10pt;"><thead><tr style="background-color:#edf5f4;font-weight:bold;"><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Salary</th><th>Status</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
+        const mime = fmt === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document;charset=utf-8;" : "application/msword;charset=utf-8;";
+        const blob = new Blob(['\ufeff' + docHtml], { type: mime });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `RAIMENT_CALIF_Employees_${today}.${fmt}`;
+        a.click();
+      }
+    }
+
+    function applyImportedEmployees(rows) {
+      const msg = document.getElementById("empImportMsg");
+      let added = 0, updated = 0;
+      rows.forEach(row => {
+        const norm = {};
+        Object.keys(row).forEach(k => { norm[String(k).trim().toLowerCase()] = row[k]; });
+        const id = String(norm["id"] ?? norm["no."] ?? norm["no"] ?? norm["emp id"] ?? norm["employee id"] ?? norm["user id"] ?? norm["id number"] ?? "").trim();
+        const name = String(norm["name"] ?? norm["employee name"] ?? norm["নাম"] ?? "").trim();
+        if (!id || id.toLowerCase() === "id" || id.toLowerCase() === "no.") return;
+        if (!name && !employees.some(e => String(e.id) === id)) return;
+        const dept = String(norm["department"] ?? norm["dept"] ?? norm["বিভাগ"] ?? "RAIMENT CALIF").trim();
+        const role = String(norm["designation"] ?? norm["role"] ?? norm["পদবি"] ?? "Staff").trim();
+        const salary = Number(norm["salary"] ?? norm["basic salary"] ?? norm["বেতন"] ?? 0) || 0;
+        const status = String(norm["status"] ?? norm["স্ট্যাটাস"] ?? "Active").trim() || "Active";
+
+        const existing = employees.find(e => String(e.id) === id);
+        if (existing) {
+          if (name) existing.name = name;
+          if (dept) existing.dept = dept;
+          if (role) existing.role = role;
+          if (salary > 0) existing.salary = salary;
+          if (status) existing.status = status;
+          updated++;
+        } else {
+          employees.push({ id, name: name || id, dept, role, salary, status });
+          added++;
+        }
+      });
+      localPut("employees", employees);
+      refreshAll();
+      if (msg) {
+        msg.className = "note ok";
+        msg.textContent = `ইমপোর্ট সফল! নতুন যুক্ত: ${added} জন, আপডেট: ${updated} জন।`;
+      }
+    }
+
+
+    function syncEmployeesFromAttendance() {
+      const msg = document.getElementById("empImportMsg");
+      if (!Array.isArray(attendance) || !attendance.length) {
+        if (msg) {
+          msg.className = "note err";
+          msg.textContent = "Attendance-এ কোনো রেকর্ড নেই!";
+        }
+        return;
+      }
+      let added = 0;
+      attendance.forEach((rec) => {
+        const id = String(rec.id || "").trim();
+        if (!id) return;
+        const exists = employees.some((e) => String(e.id).trim() === id);
+        if (!exists) {
+          employees.push({
+            id,
+            name: String(rec.name || id).trim(),
+            dept: "RAIMENT CALIF",
+            role: "Worker",
+            salary: 0,
+            status: "Active"
+          });
+          added++;
+        }
+      });
+      localPut("employees", employees);
+      refreshAll();
+      if (msg) {
+        msg.className = "note ok";
+        msg.textContent = added > 0
+          ? `Attendance থেকে ${added} জন নতুন কর্মচারী Employee তালিকায় যুক্ত হয়েছে। (Edit বাটন থেকে সঠিক পদবী ও বেতন সেট করুন)`
+          : "নতুন কোনো কর্মচারী পাওয়া যায়নি (সবাই ইতিমধ্যে তালিকায় আছেন)।";
+      }
+    }
+
+    async function importEmployeesFile(event) {
+      const file = event.target.files[0];
+      const msg = document.getElementById("empImportMsg");
+      if (!file) return;
+      const fname = file.name.toLowerCase();
+      try {
+        if (fname.endsWith(".csv") || fname.endsWith(".xlsx") || fname.endsWith(".xls")) {
+          const data = await file.arrayBuffer();
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          applyImportedEmployees(rows);
+        } else if (fname.endsWith(".docx") || fname.endsWith(".doc")) {
+          const textSample = await file.text();
+          if (textSample.includes("<table") || textSample.includes("<tr")) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(textSample, "text/html");
+            const trs = [...doc.querySelectorAll("tr")];
+            if (trs.length > 1) {
+              const headers = [...trs[0].querySelectorAll("th,td")].map(el => el.textContent.trim());
+              const rows = trs.slice(1).map(tr => {
+                const cells = [...tr.querySelectorAll("td,th")].map(el => el.textContent.trim());
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = cells[i] || ""; });
+                return obj;
+              });
+              applyImportedEmployees(rows);
+            } else {
+              throw new Error("Word ফাইলের টেবিলে পর্যাপ্ত ডেটা নেই।");
+            }
+          } else {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = await mammoth.extractRawText({ arrayBuffer });
+            const lines = result.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const rows = [];
+            lines.forEach(line => {
+              const parts = line.split(/\t+|,|\s{2,}/);
+              if (parts.length >= 2) {
+                rows.push({
+                  "ID": parts[0] || "",
+                  "Name": parts[1] || "",
+                  "Department": parts[2] || "RAIMENT CALIF",
+                  "Designation": parts[3] || "Staff",
+                  "Salary": parts[4] || 0,
+                  "Status": parts[5] || "Active"
+                });
+              }
+            });
+            applyImportedEmployees(rows);
+          }
+        } else {
+          throw new Error("সমর্থিত ফরম্যাট নয়! (.csv, .xlsx, .xls, .doc, .docx ব্যবহার করুন)");
+        }
+      } catch (err) {
+        if (msg) {
+          msg.className = "note err";
+          msg.textContent = "ইমপোর্ট করতে সমস্যা হয়েছে: " + err.message;
+        }
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function exportEmployees() {
+      const ws = XLSX.utils.json_to_sheet(employees);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Employees");
+      XLSX.writeFile(wb, `RAIMENT_CALIF_Employees_${today}.csv`);
+    }
+
+    function downloadTemplate() {
+      const sample = [{ "No.": "447", "Name": "JESMIN", "Date/Time": "12/24/2026 8:56:07 AM", "Status": "C/In" }];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, "ZKTeco_Template.csv");
+    }
+
+    function downloadExcelTemplate() {
+      const sample = [
+        { "No.": "447", "Name": "JESMIN", "Date/Time": "12/24/2026 8:56:07 AM", "Status": "C/In" },
+        { "No.": "447", "Name": "JESMIN", "Date/Time": "12/24/2026 6:01:03 PM", "Status": "C/Out" }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, "ZKTeco_Template.xlsx");
+    }
+
+    let payRules = localGet("payrules", '{"shiftEnd":"18:00","autoMode":"on","workerOtRate":0,"staffOtRate":0}');
+    (function initPayRulesUI() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal("pShiftEnd", payRules.shiftEnd || "18:00");
+      setVal("pAutoMode", payRules.autoMode || "on");
+      setVal("workerOtRate", payRules.workerOtRate || 0);
+      setVal("staffOtRate", payRules.staffOtRate || 0);
+    })();
+
+    function savePayrollRules(showMsg = false) {
+      const gv = (id, d) => { const el = document.getElementById(id); return el ? el.value : d; };
+      payRules = {
+        shiftEnd: gv("pShiftEnd", "18:00"),
+        autoMode: gv("pAutoMode", "on"),
+        workerOtRate: Number(gv("workerOtRate", 0)) || 0,
+        staffOtRate: Number(gv("staffOtRate", 0)) || 0
+      };
+      localPut("payrules", payRules);
+      if (showMsg) {
+        const msg = document.getElementById("otRateMsg");
+        if (msg) {
+          msg.className = "note ok";
+          msg.textContent = `OT Rate আপডেট হয়েছে! Worker: ${payRules.workerOtRate > 0 ? "৳" + payRules.workerOtRate + "/ঘণ্টা" : "Auto (Basic÷104)"} | Staff: ${payRules.staffOtRate > 0 ? "৳" + payRules.staffOtRate + "/ঘণ্টা" : "Auto (Gross÷Month Days)"}`;
+        }
+      }
+      autoCalculatePayrollIfEnabled();
+    }
+
+    function isStaffDesignation(emp) {
+      const role = String(emp.role || "").toLowerCase();
+      const dept = String(emp.dept || "").toLowerCase();
+      const staffKeys = [
+        "incharge", "ইনচার্জ", "supervisor", "সুপারভাইজার", "chief", "চীফ",
+        "mechanic", "মেকানিক", "quality", "কোয়ালিটি", "qc", "hr", "এইচ আর",
+        "security", "সিকিওরিটি", "gaurd", "guard", "merchendiser", "merchandiser",
+        "manager", "officer", "admin", "account"
+      ];
+      return staffKeys.some(k => role.includes(k)) || dept === "admin" || Number(emp.salary || 0) >= 13000;
+    }
+
+    function getDaysInMonth(ym) {
+      if (!ym || !ym.includes("-")) return 30;
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function calcRecordOtHours(rec) {
+      const outMin = timeToMinutes(rec.outTime);
+      const endMin = timeToMinutes(payRules.shiftEnd || "18:00");
+      if (outMin === null || endMin === null || outMin <= endMin) return 0;
+      return (outMin - endMin) / 60;
+    }
+
+    function computeEmployeePayroll(emp, month, bonus = 0, otherDeduct = 0) {
+      const daysInMonth = getDaysInMonth(month);
+      const monthRecs = attendance.filter(a => a.date.startsWith(month) && String(a.id) === String(emp.id));
+      const presentDays = monthRecs.filter(a => a.status === "Present" || a.status === "Late").length;
+      const lateDays = monthRecs.filter(a => a.status === "Late").length;
+      const halfDays = monthRecs.filter(a => a.status === "Half Day").length;
+      const absentDays = monthRecs.filter(a => a.status === "Absent").length;
+      const payableDays = Math.max(0, daysInMonth - (absentDays + halfDays));
+
+      const isStaff = isStaffDesignation(emp);
+      const gross = Number(emp.salary || 0);
+
+      // EXACT ALLOWANCES FROM 10. OCTOBER.xlsx
+      // Worker (OCTOBER): Food=1250, Transport=450, Medical=750 (Total=2450)
+      // Staff (OCTOBER - STAFF): Food=900, Transport=350, Medical=600 (Total=1850)
+      const food = isStaff ? 900 : 1250;
+      const transport = isStaff ? 350 : 450;
+      const medical = isStaff ? 600 : 750;
+
+      // Basic = (Gross - Food - Transport - Medical) / 1.5
+      // House Rent = Basic * 50%
+      const basic = Math.max(0, (gross - food - transport - medical) / 1.5);
+      const houseRent = basic * 0.5;
+
+      // Absent deduction (sheet col V): Basic / 30 * Absent Days
+      const effectiveAbsentDays = absentDays + halfDays;
+      const absentDeductInfo = Math.round((basic / 30) * effectiveAbsentDays);
+
+      // Payable Salary (sheet col X): (Gross / Month_Days * Payable_Days) - Advance
+      const advance = otherDeduct;
+      const payableSalary = Math.round((gross / daysInMonth) * payableDays - advance);
+
+      // Overtime Rate (sheet col AA):
+      // Worker: Basic / 104 (per hour)
+      // Staff: Gross / Month_Days * 1 (per unit/day)
+      const totalOtHours = Number(monthRecs.reduce((sum, r) => sum + calcRecordOtHours(r), 0).toFixed(2));
+      const customRate = isStaff ? Number(payRules.staffOtRate || 0) : Number(payRules.workerOtRate || 0);
+      const otRate = customRate > 0 ? customRate : (isStaff ? (gross / daysInMonth) : (basic / 104));
+      const otAmount = Math.round(totalOtHours * otRate);
+
+      // Attendance Bonus: Worker gets 400 if 0 absent (from sheet Z)
+      const attBonus = (!isStaff && effectiveAbsentDays === 0 && payableDays === daysInMonth && gross > 0) ? 400 : 0;
+
+      // Net Payable (sheet col AE): Payable_Salary + Attendance_Bonus + OT_Amount + Eid_Bonus/Bonus
+      const netSalary = Math.max(0, Math.round(payableSalary + attBonus + otAmount + bonus));
+
+      return {
+        category: isStaff ? "Staff" : "Worker",
+        daysInMonth, payableDays, presentDays, lateDays, halfDays, absentDays,
+        gross, basic: Math.round(basic), houseRent: Math.round(houseRent),
+        food, transport, medical,
+        perDay: Number((gross / daysInMonth).toFixed(2)),
+        absentCut: absentDeductInfo,
+        payableSalary,
+        attBonus,
+        totalOtHours,
+        otRate: Number(otRate.toFixed(2)),
+        otAmount,
+        bonus,
+        otherDeduct: advance,
+        netSalary
+      };
+    }
+
+    function autoCalculatePayrollIfEnabled() {
+      if ((payRules.autoMode || "on") !== "on") return;
+      const month = document.getElementById("pMonth").value;
+      const empId = document.getElementById("pEmp").value;
+      if (!month) return;
+      if (empId) calculatePayroll();
+      else if (employees.length) calculateAllPayroll();
+    }
+
+    function calculatePayroll() {
+      const month = document.getElementById("pMonth").value;
+      const empId = document.getElementById("pEmp").value;
+      const add = Number(document.getElementById("pAdd").value) || 0;
+      const deduct = Number(document.getElementById("pDeduct").value) || 0;
+      const box = document.getElementById("payResult");
+      if (!month || !empId) { box.innerHTML = '<span class="err">মাস এবং কর্মচারী নির্বাচন করুন!</span>'; return; }
+      const emp = employees.find(e => String(e.id) === String(empId));
+      if (!emp) return;
+      const c = computeEmployeePayroll(emp, month, add, deduct);
+      lastPayrollSheetData = [{
+        Month: month, Category: c.category, Month_Days: c.daysInMonth, ID: emp.id, Name: emp.name,
+        Designation: emp.role || "-", Gross_Salary: c.gross, Basic: c.basic, House_Rent: c.houseRent,
+        Food: c.food, Transport: c.transport, Medical: c.medical, Payable_Days: c.payableDays,
+        Absent_Days: c.absentDays + c.halfDays, Payable_Salary: c.payableSalary,
+        Attendance_Bonus: c.attBonus, OT_Rate: c.otRate, OT_Hours: c.totalOtHours,
+        OT_Amount: c.otAmount, Bonus: add, Advance_Deduct: deduct, Net_Payable: c.netSalary
+      }];
+      box.innerHTML = `
+        <div class="panel" style="background:#f9fcfc;margin-top:10px">
+          <h3>Pay Slip — ${emp.name} (${emp.id}) [${c.category}] | ${emp.role || "-"} | ${month} (${c.daysInMonth} দিন)</h3>
+          <p>মোট বেতন (Gross): <b>৳${c.gross.toLocaleString()}</b> | মূল বেতন (Basic): <b>৳${c.basic.toLocaleString()}</b> | বাড়ী ভাড়া (50%): <b>৳${c.houseRent.toLocaleString()}</b></p>
+          <p>খাদ্য ভাতা: <b>৳${c.food}</b> | যাতায়াত: <b>৳${c.transport}</b> | চিকিৎসা: <b>৳${c.medical}</b></p>
+          <p>প্রাপ্য দিন: <b>${c.payableDays}/${c.daysInMonth}</b> (Absent/Half: <b>${c.absentDays + c.halfDays}</b>) | প্রাপ্য বেতন: <b>৳${c.payableSalary.toLocaleString()}</b></p>
+          <p>হাজিরা বোনাস: <b>৳${c.attBonus}</b> | OT: <b>${c.totalOtHours}</b> × ৳${c.otRate} (${c.category === 'Worker' ? 'Basic÷104' : 'Gross÷Month Days'}) = <b>৳${c.otAmount.toLocaleString()}</b></p>
+          <p>অন্যান্য যোগ/বোনাস: <b>৳${add.toLocaleString()}</b> | অগ্রিম কর্তন: <b>৳${deduct.toLocaleString()}</b></p>
+          <h2 style="color:#087e78">মোট প্রদেয় মজুরী: ৳${c.netSalary.toLocaleString()}</h2>
+        </div>`;
+    }
+
+    function buildPayrollSectionHtml(title, rows, daysInMonth) {
+      if (!rows.length) return `<p class="note">${title}: কোনো কর্মচারী পাওয়া যায়নি।</p>`;
+      let totalPayable = 0;
+      let totalOtPay = 0;
+      const bodyHtml = rows.map((r, i) => {
+        totalPayable += r.Net_Payable;
+        totalOtPay += r.OT_Amount;
+        return `
+          <tr>
+            <td>${i + 1}</td><td><b>${r.ID}</b></td><td>${r.Name}</td><td>${r.Designation}</td>
+            <td>৳${r.Gross.toLocaleString()}</td><td>৳${r.Basic.toLocaleString()}</td>
+            <td>${r.Payable_Days}/${daysInMonth}</td>
+            <td>৳${r.Payable_Salary.toLocaleString()}</td>
+            <td>৳${r.Attendance_Bonus}</td>
+            <td>${r.OT_Hours} (৳${r.OT_Amount})</td>
+            <td><b>৳${r.Net_Payable.toLocaleString()}</b></td>
+          </tr>`;
+      }).join("");
+      return `
+        <div class="tablewrap" style="margin-top:16px">
+          <h3 style="color:#075d59;margin-bottom:6px">${title} (${rows.length} জন)</h3>
+          <p class="note">মোট Overtime: <b>৳${totalOtPay.toLocaleString()}</b></p>
+          <table>
+            <thead><tr><th>#</th><th>ID</th><th>নাম</th><th>পদবী</th><th>মোট বেতন</th><th>মূল বেতন</th><th>প্রাপ্য দিন</th><th>প্রাপ্য বেতন</th><th>হাজিরা বোনাস</th><th>OT</th><th>মোট প্রদেয়</th></tr></thead>
+            <tbody>${bodyHtml}</tbody>
+            <tfoot><tr style="background:#edf5f4;font-weight:bold"><td colspan="10" style="text-align:right">${title} — সর্বমোট প্রদেয়:</td><td style="color:#087e78">৳${totalPayable.toLocaleString()}</td></tr></tfoot>
+          </table>
+        </div>`;
+    }
+
+    function calculateAllPayroll(mode = "all") {
+      const month = document.getElementById("pMonth").value;
+      const bonus = Number(document.getElementById("pAdd").value) || 0;
+      const deduct = Number(document.getElementById("pDeduct").value) || 0;
+      const box = document.getElementById("payResult");
+      if (!month) { box.innerHTML = '<span class="err">প্রথমে মাস নির্বাচন করুন!</span>'; return; }
+      if (!employees.length) { box.innerHTML = '<span class="err">Employees ট্যাবে কোনো কর্মচারী যোগ করা নেই!</span>'; return; }
+
+      const daysInMonth = getDaysInMonth(month);
+      const workerRows = [];
+      const staffRows = [];
+
+      employees.forEach(emp => {
+        const c = computeEmployeePayroll(emp, month, bonus, deduct);
+        const rowObj = {
+          SL: 0, Month: month, Category: c.category, ID: emp.id, Name: emp.name,
+          Designation: emp.role || "-", Month_Days: daysInMonth, Payable_Days: c.payableDays,
+          Absent_Days: c.absentDays + c.halfDays, Basic: c.basic, House_Rent: c.houseRent,
+          Food: c.food, Transport: c.transport, Medical: c.medical, Gross: c.gross,
+          Payable_Salary: c.payableSalary, Attendance_Bonus: c.attBonus,
+          OT_Rate: c.otRate, OT_Hours: c.totalOtHours, OT_Amount: c.otAmount,
+          Net_Payable: c.netSalary
+        };
+        if (c.category === "Staff") {
+          rowObj.SL = staffRows.length + 1;
+          staffRows.push(rowObj);
+        } else {
+          rowObj.SL = workerRows.length + 1;
+          workerRows.push(rowObj);
+        }
+      });
+
+      lastPayrollSheetData = mode === "worker" ? workerRows : mode === "staff" ? staffRows : [...workerRows, ...staffRows];
+      window._lastWorkerRows = workerRows;
+      window._lastStaffRows = staffRows;
+
+      let outHtml = `<h3>RAIMENT CALIF — মাসিক বেতন শিট (${month} • ${daysInMonth} দিন)</h3>`;
+      if (mode === "worker" || mode === "all") {
+        outHtml += buildPayrollSectionHtml("Worker Payroll Sheet (Food 1250 / Trans 450 / Med 750 | OT = Basic÷104)", workerRows, daysInMonth);
+      }
+      if (mode === "staff" || mode === "all") {
+        outHtml += buildPayrollSectionHtml("Staff Payroll Sheet (Food 900 / Trans 350 / Med 600 | OT = Gross÷Month Days)", staffRows, daysInMonth);
+      }
+      box.innerHTML = outHtml;
+    }
+
+    function exportPayrollExcel() {
+      const wRows = window._lastWorkerRows || lastPayrollSheetData.filter(r => r.Category === "Worker");
+      const sRows = window._lastStaffRows || lastPayrollSheetData.filter(r => r.Category === "Staff");
+      if (!wRows.length && !sRows.length) {
+        alert("প্রথমে Worker, Staff অথবা সকল কর্মচারীর বেতন হিসাব দেখুন!");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      if (wRows.length) {
+        const wsW = XLSX.utils.json_to_sheet(wRows);
+        XLSX.utils.book_append_sheet(wb, wsW, "Worker_Payroll");
+      }
+      if (sRows.length) {
+        const wsS = XLSX.utils.json_to_sheet(sRows);
+        XLSX.utils.book_append_sheet(wb, wsS, "Staff_Payroll");
+      }
+      const month = document.getElementById("pMonth").value || today.slice(0, 7);
+      XLSX.writeFile(wb, `RAIMENT_CALIF_Payroll_${month}_Separate.xlsx`);
+    }
+
+    function updateDashboard() {
+      const latestDate = attendance.length
+        ? [...attendance].sort((a, b) => b.date.localeCompare(a.date))[0].date
+        : today;
+
+      const empIds = new Set(employees.map(e => String(e.id || "").trim()));
+      const dayRecs = attendance.filter(a => a.date === latestDate);
+
+      // Unique ID ধরে হিসাব (ডুপ্লিকেট বা স্পেসজনিত বাড়তি কাউন্ট বন্ধ)
+      const uniqueById = new Map();
+      dayRecs.forEach(r => {
+        const id = String(r.id || "").trim();
+        if (id) uniqueById.set(id, r);
+      });
+
+      const recs = [...uniqueById.values()];
+      const unknownCount = recs.filter(r => !empIds.has(String(r.id || "").trim())).length;
+
+      document.getElementById("dashDateLabel").textContent =
+        unknownCount > 0 ? `${latestDate} (List-এ নেই: ${unknownCount} জন)` : latestDate;
+      document.getElementById("sEmployees").textContent = employees.length;
+      document.getElementById("sPresent").textContent = recs.filter(a => a.status === "Present" || a.status === "Late").length;
+      document.getElementById("sAbsent").textContent = recs.filter(a => a.status === "Absent").length;
+      document.getElementById("sLate").textContent = recs.filter(a => a.status === "Late").length;
+    }
+
+    function saveZkConfig() {
+      zkCfg = {
+        ip: document.getElementById("zkIp").value.trim(),
+        port: Number(document.getElementById("zkPort").value) || 4370,
+        start: document.getElementById("zkStart").value || "09:00",
+        bridge: document.getElementById("zkBridge").value.trim() || "http://localhost:3000"
+      };
+      localPut("zkcfg", zkCfg);
+      document.getElementById("zkMsg").className = "note ok";
+      document.getElementById("zkMsg").textContent = "Device Config সেভ হয়েছে!";
+    }
+
+    async function testZkConnection() {
+      const msg = document.getElementById("zkMsg");
+      msg.className = "note";
+      msg.textContent = "ZKTeco Bridge-এ কানেক্ট হচ্ছে...";
+      try {
+        const res = await fetch(`${zkCfg.bridge}/logs?ip=${zkCfg.ip}&port=${zkCfg.port}`);
+        const data = await res.json();
+        if (Array.isArray(data.logs)) {
+          processImportedRows(data.logs);
+          msg.className = "note ok";
+          msg.textContent = `লাইভ সিঙ্ক সফল! (${data.logs.length}টি লগ পাওয়া গেছে)`;
+        }
+      } catch {
+        msg.className = "note err";
+        msg.textContent = "Local Bridge চালু নেই! কম্পিউটারে node zk_bridge.js রান করুন অথবা নিচ থেকে ফাইল ইমপোর্ট করুন।";
+      }
+    }
+
+    function toggleAutoSync() {
+      const btn = document.getElementById("autoSyncBtn");
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+        btn.textContent = "Start Auto Sync (10s)";
+      } else {
+        testZkConnection();
+        autoSyncTimer = setInterval(testZkConnection, 10000);
+        btn.textContent = "Stop Auto Sync";
+      }
+    }
+
+    function downloadBridgeScript() {
+      const code = `// Run: npm install node-zklib express cors && node zk_bridge.js\nconst express = require('express');\nconst cors = require('cors');\nconst ZKLib = require('node-zklib');\nconst app = express();\napp.use(cors());\napp.get('/logs', async (req, res) => {\n  const zk = new ZKLib(req.query.ip || '192.168.1.201', Number(req.query.port) || 4370, 10000, 4000);\n  try {\n    await zk.createSocket();\n    const logs = await zk.getAttendances();\n    await zk.disconnect();\n    res.json({ logs: logs.data || [] });\n  } catch (e) {\n    res.status(500).json({ error: e.message });\n  }\n});\napp.listen(3000, () => console.log('ZKTeco Bridge running on http://localhost:3000'));`;
+      const blob = new Blob([code], { type: "application/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "zk_bridge.js";
+      a.click();
+    }
+
+    const SHEET_OCTOBER_DATA = [{"id": "428", "name": "সুজন", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 29, "absent": 2, "gross": 7000.0, "attBonus": 0, "advance": 0, "otRate": 29.17, "otHours": 0, "otAmount": 0.0, "netPayable": 6548.39}, {"id": "442", "name": "শ্রী সোহেল ভাস্কর", "designation": "ক্লিনার", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 4500.0, "attBonus": 0, "advance": 0, "otRate": 13.14, "otHours": 0, "otAmount": 0.0, "netPayable": 4500.0}, {"id": "459", "name": "ঈভা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 6900.0}, {"id": "462", "name": "মোরশেদা", "designation": "বুয়া", "category": "Worker", "monthDays": 31, "present": 11, "absent": 20, "gross": 8000.0, "attBonus": 0, "advance": 0, "otRate": 35.58, "otHours": 5.0, "otAmount": 177.88, "netPayable": 3016.59}, {"id": "472", "name": "বিলকিস", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 6900.0}, {"id": "478", "name": "রুপালী", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 6900.0}, {"id": "480", "name": "ডলি", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 5.0, "otAmount": 129.81, "netPayable": 7029.81}, {"id": "482", "name": "নুর নাহার", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 24, "absent": 7, "gross": 6500.0, "attBonus": 0, "advance": 0, "otRate": 25.96, "otHours": 5.0, "otAmount": 129.81, "netPayable": 5162.07}, {"id": "483", "name": "সোনিয়া", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 26, "absent": 5, "gross": 6500.0, "attBonus": 0, "advance": 0, "otRate": 25.96, "otHours": 0.0, "otAmount": 0.0, "netPayable": 5451.61}, {"id": "484", "name": "রাজিয়া", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 6900.0}, {"id": "485", "name": "মায়মুনা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 5.0, "otAmount": 129.81, "netPayable": 7029.81}, {"id": "491", "name": "শাহালম", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 8000.0, "attBonus": 0, "advance": 0, "otRate": 35.58, "otHours": 26.0, "otAmount": 925.0, "netPayable": 8925.0}, {"id": "492", "name": "মিতু ২", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 8, "absent": 23, "gross": 6500.0, "attBonus": 0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 1677.42}, {"id": "500", "name": "ফাতেমা আক্তার", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 5.0, "otAmount": 129.81, "netPayable": 7029.81}, {"id": "502", "name": "শম্পা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 12, "absent": 19, "gross": 6500.0, "attBonus": 0, "advance": 0, "otRate": 25.96, "otHours": 0, "otAmount": 0.0, "netPayable": 2516.13}, {"id": "518", "name": "শরীফা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 6500.0, "attBonus": 400.0, "advance": 0, "otRate": 25.96, "otHours": 0.0, "otAmount": 0.0, "netPayable": 6900.0}, {"id": "521", "name": "রাবেয়া", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 6500.0, "attBonus": 0, "advance": 0, "otRate": 25.96, "otHours": 0.0, "otAmount": 0.0, "netPayable": 6290.32}, {"id": "8", "name": "মরিয়ম মৌসুমী", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 16000.0, "attBonus": 500.0, "advance": 0, "otRate": 86.86, "otHours": 0.0, "otAmount": 0.0, "netPayable": 16500.0}, {"id": "303", "name": "শামীমা", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 29, "absent": 2, "gross": 12000.0, "attBonus": 0, "advance": 0, "otRate": 61.22, "otHours": 0.0, "otAmount": 0.0, "netPayable": 11225.81}, {"id": "413", "name": "মারুফ", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 16000.0, "attBonus": 0, "advance": 0, "otRate": 86.86, "otHours": 0, "otAmount": 0.0, "netPayable": 15483.87}, {"id": "437", "name": "সুমাইয়া ২", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 19, "absent": 12, "gross": 8500.0, "attBonus": 0, "advance": 0, "otRate": 38.78, "otHours": 5.0, "otAmount": 193.91, "netPayable": 5403.59}, {"id": "454", "name": "মোসাম্মাৎ মিতু", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 10000.0, "attBonus": 0, "advance": 0, "otRate": 48.4, "otHours": 0, "otAmount": 0.0, "netPayable": 9677.42}, {"id": "457", "name": "সবুজ", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 28, "absent": 3, "gross": 14500.0, "attBonus": 0, "advance": 0, "otRate": 77.24, "otHours": 0, "otAmount": 0.0, "netPayable": 13096.77}, {"id": "504", "name": "শান্ত", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 13500.0, "attBonus": 500.0, "advance": 0, "otRate": 70.83, "otHours": 0, "otAmount": 0.0, "netPayable": 14000.0}, {"id": "506", "name": "মীম আক্তার", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 25, "absent": 6, "gross": 11000.0, "attBonus": 0, "advance": 0, "otRate": 54.81, "otHours": 0, "otAmount": 0.0, "netPayable": 8870.97}, {"id": "507", "name": "তিশা বেগম", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 25, "absent": 6, "gross": 11000.0, "attBonus": 0, "advance": 0, "otRate": 54.81, "otHours": 0, "otAmount": 0.0, "netPayable": 8870.97}, {"id": "512", "name": "ইস্রান আক্তার নিপা", "designation": "জুনিয়র অপারেটর", "category": "Worker", "monthDays": 31, "present": 27, "absent": 4, "gross": 8000.0, "attBonus": 0, "advance": 0, "otRate": 35.58, "otHours": 0, "otAmount": 0.0, "netPayable": 6967.74}, {"id": "519", "name": "বকুলা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 8000.0, "attBonus": 0, "advance": 0, "otRate": 35.58, "otHours": 0, "otAmount": 0.0, "netPayable": 7741.94}, {"id": "523", "name": "সোনিয়া", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 8000.0, "attBonus": 500.0, "advance": 0, "otRate": 35.58, "otHours": 0, "otAmount": 0.0, "netPayable": 8500.0}, {"id": "525", "name": "মোঃ রাব্বী", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 14000.0, "attBonus": 500.0, "advance": 0, "otRate": 74.04, "otHours": 0, "otAmount": 0.0, "netPayable": 14500.0}, {"id": "526", "name": "কাওসার", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 12000.0, "attBonus": 500.0, "advance": 0, "otRate": 61.22, "otHours": 0, "otAmount": 0.0, "netPayable": 12500.0}, {"id": "527", "name": "মারুফ ২", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 29, "absent": 2, "gross": 12000.0, "attBonus": 0, "advance": 0, "otRate": 61.22, "otHours": 0, "otAmount": 0.0, "netPayable": 11225.81}, {"id": "531", "name": "আসমা খাতুন", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 28, "absent": 3, "gross": 10000.0, "attBonus": 0, "advance": 0, "otRate": 48.4, "otHours": 0, "otAmount": 0.0, "netPayable": 9032.26}, {"id": "532", "name": "তানজিলা", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 24, "absent": 7, "gross": 11500.0, "attBonus": 0, "advance": 0, "otRate": 58.01, "otHours": 0, "otAmount": 0.0, "netPayable": 8903.23}, {"id": "533", "name": "সাথী আক্তার", "designation": "সহকারী অপারেটর", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 12000.0, "attBonus": 0, "advance": 0, "otRate": 61.22, "otHours": 0, "otAmount": 0.0, "netPayable": 12000.0}, {"id": "210", "name": "তিথী", "designation": "সাধারন প্যাকিং ম্যান", "category": "Worker", "monthDays": 31, "present": 25, "absent": 6, "gross": 12000.0, "attBonus": 0, "advance": 0, "otRate": 61.22, "otHours": 0, "otAmount": 0.0, "netPayable": 9677.42}, {"id": "216", "name": "ফাহিমা", "designation": "সাধারন প্যাকিং ম্যান", "category": "Worker", "monthDays": 31, "present": 26, "absent": 5, "gross": 10000.0, "attBonus": 0, "advance": 0, "otRate": 48.4, "otHours": 0, "otAmount": 0.0, "netPayable": 8387.1}, {"id": "444", "name": "হাসনা হেনা", "designation": "কোয়ালিটি", "category": "Worker", "monthDays": 31, "present": 25, "absent": 6, "gross": 8500.0, "attBonus": 0, "advance": 0, "otRate": 38.78, "otHours": 0, "otAmount": 0.0, "netPayable": 6854.84}, {"id": "447", "name": "জেসমিন", "designation": "কোয়ালিটি", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 10000.0, "attBonus": 0, "advance": 0, "otRate": 48.4, "otHours": 0, "otAmount": 0.0, "netPayable": 9677.42}, {"id": "448", "name": "সুমি", "designation": "কোয়ালিটি", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 9000.0, "attBonus": 0, "advance": 0, "otRate": 41.99, "otHours": 0, "otAmount": 0.0, "netPayable": 8709.68}, {"id": "449", "name": "মারজিনা", "designation": "কোয়ালিটি", "category": "Worker", "monthDays": 31, "present": 27, "absent": 4, "gross": 9000.0, "attBonus": 0, "advance": 0, "otRate": 41.99, "otHours": 0, "otAmount": 0.0, "netPayable": 7838.71}, {"id": "488", "name": "রিফাত", "designation": "আয়রন ম্যান", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 12000.0, "attBonus": 400.0, "advance": 0, "otRate": 61.22, "otHours": 0, "otAmount": 0.0, "netPayable": 12400.0}, {"id": "492", "name": "সূর্যমুখী", "designation": "পলি ম্যান", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 9500.0, "attBonus": 400.0, "advance": 0, "otRate": 45.19, "otHours": 0, "otAmount": 0.0, "netPayable": 9900.0}, {"id": "493", "name": "লাবনী আক্তার", "designation": "পলি ম্যান", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 9500.0, "attBonus": 400.0, "advance": 0, "otRate": 45.19, "otHours": 0, "otAmount": 0.0, "netPayable": 9900.0}, {"id": "508", "name": "মাহমূদা", "designation": "ফিনিশিং কোয়ালিটি", "category": "Worker", "monthDays": 31, "present": 30, "absent": 1, "gross": 8500.0, "attBonus": 0, "advance": 0, "otRate": 38.78, "otHours": 0, "otAmount": 0.0, "netPayable": 8225.81}, {"id": "466", "name": "আরিফ", "designation": "কাটিং হেল্পার", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 7500.0, "attBonus": 400.0, "advance": 0, "otRate": 32.37, "otHours": 16.0, "otAmount": 517.95, "netPayable": 8417.95}, {"id": "481", "name": "মিরাজুল", "designation": "কাটিং হেল্পার", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 7500.0, "attBonus": 400.0, "advance": 0, "otRate": 32.37, "otHours": 22.0, "otAmount": 712.18, "netPayable": 8612.18}, {"id": "493", "name": "আসাদুল ইসলাম", "designation": "কাটিং হেল্পার", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 7500.0, "attBonus": 400.0, "advance": 0, "otRate": 32.37, "otHours": 4.0, "otAmount": 129.49, "netPayable": 8029.49}, {"id": "510", "name": "মোঃ আহাদ", "designation": "সহকারী নাম্বারিং ম্যান", "category": "Worker", "monthDays": 31, "present": 31, "absent": 0, "gross": 8000.0, "attBonus": 400.0, "advance": 0, "otRate": 39.42, "otHours": 21.0, "otAmount": 827.88, "netPayable": 9227.88}, {"id": "529", "name": "মোঃ আমিরুল ইসলাম", "designation": "সহকারী নাম্বারিং ম্যান", "category": "Worker", "monthDays": 31, "present": 27, "absent": 4, "gross": 8500.0, "attBonus": 0, "advance": 0, "otRate": 42.63, "otHours": 6.0, "otAmount": 255.77, "netPayable": 7659.0}, {"id": "1006", "name": "জামাল হোসেন", "designation": "সাম্পল ইনচার্জ", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 32000.0, "attBonus": 0, "advance": 0, "otRate": 1032.26, "otHours": 0, "otAmount": 0.0, "netPayable": 32000.0}, {"id": "1008", "name": "মোঃ কবির হোসেন", "designation": "লাইন ইনচার্জ", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 30000.0, "attBonus": 0, "advance": 5000.0, "otRate": 967.74, "otHours": 1.0, "otAmount": 967.74, "netPayable": 25967.74}, {"id": "1005", "name": "সোহেল রানা", "designation": "ফিনিসিং ইনচার্জ", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 29000.0, "attBonus": 0, "advance": 0, "otRate": 935.48, "otHours": 0, "otAmount": 0.0, "netPayable": 29000.0}, {"id": "1013", "name": "হাসান", "designation": "চীফ মেকানিক", "category": "Staff", "monthDays": 31, "present": 30, "absent": 1, "gross": 29000.0, "attBonus": 0, "advance": 0, "otRate": 935.48, "otHours": 0, "otAmount": 0.0, "netPayable": 28064.52}, {"id": "1012", "name": "মোঃ রাশেদ", "designation": "সুপারভাইজার", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 21000.0, "attBonus": 0, "advance": 0, "otRate": 677.42, "otHours": 1.0, "otAmount": 677.42, "netPayable": 21677.42}, {"id": "1008", "name": "তানজীর আহমেদ রিফাত", "designation": "কোয়ালিটি কন্ট্রোলার", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 24000.0, "attBonus": 0, "advance": 5000.0, "otRate": 774.19, "otHours": 1.0, "otAmount": 774.19, "netPayable": 19774.19}, {"id": "1015", "name": "আসাদুল", "designation": "কোয়ালিটি কন্ট্রোলার", "category": "Staff", "monthDays": 31, "present": 30, "absent": 1, "gross": 15000.0, "attBonus": 0, "advance": 0, "otRate": 483.87, "otHours": 0.0, "otAmount": 0.0, "netPayable": 14516.13}, {"id": "", "name": "মোহাম্মাদ ইব্রাহিম বাবু", "designation": "এইচ আর", "category": "Staff", "monthDays": 31, "present": 29, "absent": 2, "gross": 15000.0, "attBonus": 0, "advance": 0, "otRate": 483.87, "otHours": 1.0, "otAmount": 483.87, "netPayable": 14516.13}, {"id": "", "name": "রিফাত হাওলাদার", "designation": "কোয়ালিটি কন্ট্রোলার", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 16000.0, "attBonus": 0, "advance": 2500.0, "otRate": 516.13, "otHours": 1.0, "otAmount": 516.13, "netPayable": 14016.13}, {"id": "", "name": "ফরিদুর রহমান", "designation": "সিকিওরিটি", "category": "Staff", "monthDays": 31, "present": 31, "absent": 0, "gross": 13000.0, "attBonus": 0, "advance": 0, "otRate": 419.35, "otHours": 1.0, "otAmount": 419.35, "netPayable": 13419.35}];
+
+    let payrollRows = localGet("editable_payroll_rows", "[]");
+    if (!Array.isArray(payrollRows) || payrollRows.length === 0) {
+      payrollRows = SHEET_OCTOBER_DATA.map(r => ({ ...r }));
+      localPut("editable_payroll_rows", payrollRows);
+    }
+
+    function calcEditableRow(r) {
+      const md = Number(r.monthDays) || 31;
+      const present = Number(r.present) || 0;
+      const absent = Number(r.absent) || 0;
+      const gross = Number(r.gross) || 0;
+      const otHours = Number(r.otHours) || 0;
+      const otRate = Number(r.otRate) || 0;
+      const attBonus = Number(r.attBonus) || 0;
+      const advance = Number(r.advance) || 0;
+
+      r.otAmount = Math.round(otHours * otRate * 100) / 100;
+      const payableDays = Math.max(0, md - absent);
+      const payableSalary = (gross / md) * payableDays - advance;
+      r.netPayable = Math.max(0, Math.round((payableSalary + attBonus + r.otAmount) * 100) / 100);
+      return r;
+    }
+
+    function syncPayrollWithSheet() {
+      const mapById = new Map();
+      payrollRows.forEach(r => {
+        const k = String(r.id || "").trim();
+        if (k) mapById.set(k, r);
+      });
+
+      let matched = 0, added = 0;
+      SHEET_OCTOBER_DATA.forEach(sr => {
+        const id = String(sr.id || "").trim();
+        if (id && mapById.has(id)) {
+          const target = mapById.get(id);
+          target.name = sr.name;
+          target.designation = sr.designation;
+          target.category = sr.category;
+          target.present = sr.present;
+          target.absent = sr.absent;
+          target.gross = sr.gross;
+          target.otHours = sr.otHours;
+          target.otRate = sr.otRate;
+          target.attBonus = sr.attBonus;
+          target.advance = sr.advance;
+          target.monthDays = sr.monthDays;
+          calcEditableRow(target);
+          matched++;
+        } else {
+          const copy = { ...sr };
+          calcEditableRow(copy);
+          payrollRows.push(copy);
+          added++;
+        }
+      });
+
+      localPut("editable_payroll_rows", payrollRows);
+      const msg = document.getElementById("prMsg");
+      if (msg) {
+        msg.className = "note ok";
+        msg.textContent = `ID মিলিয়ে Auto আপডেট সম্পন্ন! আপডেট হয়েছে: ${matched} জন, নতুন যুক্ত: ${added} জন।`;
+      }
+      renderEditablePayroll();
+    }
+
+    function updatePayrollCell(idx, field, val) {
+      if (!payrollRows[idx]) return;
+      if (["present", "absent", "gross", "otHours", "otRate", "attBonus", "advance"].includes(field)) {
+        payrollRows[idx][field] = Number(val) || 0;
+      } else {
+        payrollRows[idx][field] = val;
+      }
+      calcEditableRow(payrollRows[idx]);
+      localPut("editable_payroll_rows", payrollRows);
+      renderEditablePayroll();
+    }
+
+    function addBlankPayrollRow() {
+      payrollRows.unshift({
+        id: "",
+        name: "নতুন কর্মচারী",
+        designation: "Worker",
+        category: "Worker",
+        monthDays: 31,
+        present: 31,
+        absent: 0,
+        gross: 0,
+        attBonus: 0,
+        advance: 0,
+        otRate: 0,
+        otHours: 0,
+        otAmount: 0,
+        netPayable: 0
+      });
+      localPut("editable_payroll_rows", payrollRows);
+      renderEditablePayroll();
+    }
+
+    function deletePayrollRow(idx) {
+      if (!confirm("এই সারিটি (Row) মুছে ফেলবেন?")) return;
+      payrollRows.splice(idx, 1);
+      localPut("editable_payroll_rows", payrollRows);
+      renderEditablePayroll();
+    }
+
+    function renderEditablePayroll() {
+      const tbody = document.getElementById("editablePayrollRows");
+      const tfoot = document.getElementById("editablePayrollFoot");
+      if (!tbody) return;
+
+      const fCat = (document.getElementById("prFilterCat") && document.getElementById("prFilterCat").value) || "all";
+      const fSearch = (document.getElementById("prSearch") && document.getElementById("prSearch").value.trim().toLowerCase()) || "";
+
+      let totalOt = 0, totalNet = 0, count = 0;
+      const rowsHtml = payrollRows.map((r, idx) => {
+        if (fCat !== "all" && r.category !== fCat) return "";
+        if (fSearch && !String(r.id).toLowerCase().includes(fSearch) && !String(r.name).toLowerCase().includes(fSearch) && !String(r.designation).toLowerCase().includes(fSearch)) return "";
+        count++;
+        totalOt += Number(r.otAmount || 0);
+        totalNet += Number(r.netPayable || 0);
+
+        return `
+          <tr>
+            <td>${count}</td>
+            <td>
+              <select style="min-width:86px;padding:6px" onchange="updatePayrollCell(${idx}, 'category', this.value)">
+                <option value="Worker" ${r.category === 'Worker' ? 'selected' : ''}>Worker</option>
+                <option value="Staff" ${r.category === 'Staff' ? 'selected' : ''}>Staff</option>
+              </select>
+            </td>
+            <td><input style="width:74px;padding:6px" value="${r.id}" onchange="updatePayrollCell(${idx}, 'id', this.value)"></td>
+            <td><input style="min-width:140px;padding:6px" value="${r.name}" onchange="updatePayrollCell(${idx}, 'name', this.value)"></td>
+            <td><input style="min-width:130px;padding:6px" value="${r.designation}" onchange="updatePayrollCell(${idx}, 'designation', this.value)"></td>
+            <td><input type="number" step="0.5" style="width:68px;padding:6px" value="${r.present}" onchange="updatePayrollCell(${idx}, 'present', this.value)"></td>
+            <td><input type="number" step="0.5" style="width:68px;padding:6px" value="${r.absent}" onchange="updatePayrollCell(${idx}, 'absent', this.value)"></td>
+            <td><input type="number" step="1" style="width:88px;padding:6px" value="${r.gross}" onchange="updatePayrollCell(${idx}, 'gross', this.value)"></td>
+            <td><input type="number" step="0.5" style="width:72px;padding:6px" value="${r.otHours}" onchange="updatePayrollCell(${idx}, 'otHours', this.value)"></td>
+            <td><input type="number" step="0.01" style="width:84px;padding:6px" value="${r.otRate}" onchange="updatePayrollCell(${idx}, 'otRate', this.value)"></td>
+            <td><b>৳${Number(r.otAmount || 0).toLocaleString()}</b></td>
+            <td><b style="color:#087e78">৳${Number(r.netPayable || 0).toLocaleString()}</b></td>
+            <td><button type="button" class="danger" style="padding:5px 9px;font-size:12px" onclick="deletePayrollRow(${idx})">Del</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="13" style="text-align:center;color:#63757a">কোনো রেকর্ড পাওয়া যায়নি।</td></tr>`;
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr style="background:#edf5f4;font-weight:bold">
+            <td colspan="10" style="text-align:right">মোট (${count} জন):</td>
+            <td>৳${Math.round(totalOt).toLocaleString()}</td>
+            <td style="color:#087e78">৳${Math.round(totalNet).toLocaleString()}</td>
+            <td></td>
+          </tr>
+        `;
+      }
+    }
+
+    function exportEditablePayrollExcel() {
+      const wb = XLSX.utils.book_new();
+      const mapRow = (r, i) => ({
+        "SL": i + 1,
+        "Category": r.category,
+        "ID": r.id,
+        "Worker Name": r.name,
+        "Designation": r.designation,
+        "Present": r.present,
+        "Absent": r.absent,
+        "Gross Salary": r.gross,
+        "OT Hours": r.otHours,
+        "OT Rate": r.otRate,
+        "OT Amount": r.otAmount,
+        "Net Payable": r.netPayable
+      });
+      const wRows = payrollRows.filter(r => r.category === "Worker").map(mapRow);
+      const sRows = payrollRows.filter(r => r.category === "Staff").map(mapRow);
+      if (wRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wRows), "Worker_Payroll");
+      if (sRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sRows), "Staff_Payroll");
+      const m = (document.getElementById("prMonth") && document.getElementById("prMonth").value) || "2026-10";
+      XLSX.writeFile(wb, `RAIMENT_CALIF_Editable_Payroll_${m}.xlsx`);
+    }
+
+        function refreshAll() {
+      renderEmployees();
+      renderAttendance();
+      updateDashboard();
+      if (typeof renderEditablePayroll === 'function') renderEditablePayroll();
+    }
+
+    checkSession();
+    refreshAll();
+  </script>
+</body>
+</html>
