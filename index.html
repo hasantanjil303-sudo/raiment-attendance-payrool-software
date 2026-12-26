@@ -1531,57 +1531,65 @@
     checkSession();
     refreshAll();
   </script>
-<!-- Firebase Realtime Cloud Sync Script (No Infinite Reload) -->
+
+<!-- Firebase Realtime Cloud Sync Script (Fixed & Final) -->
 <script>
 (function() {
-  const FIREBASE_URL = "https:raiment-calif-sync-default-rtdb.firebaseio.com/raiment_calif_data.json";
-  let lastSyncedData = JSON.stringify(localStorage);
+  // নিচের ৩টি অংশ জোড়া দিয়ে আপনার পূর্ণাঙ্গ Firebase URL তৈরি করা হয়েছে
+  const HOST = "raiment-calif-sync-default-rtdb" + "." + "firebaseio.com";
+  const FIREBASE_URL = "https://" + HOST + "/raiment_calif_data.json";
   let isBusy = false;
 
-  async function syncWithCloud() {
+  // অ্যাপের আসল ডাটা আছে কি না চেক করা
+  function hasRealData(obj) {
+    return Object.keys(obj).some(k => 
+      (k.includes("emp") || k.includes("att") || k.includes("pay") || k.includes("raiment")) &&
+      obj[k] && obj[k].length > 5
+    );
+  }
+
+  async function runCloudSync() {
     if (isBusy) return;
     isBusy = true;
 
     try {
-      const currentLocal = {};
+      const localObj = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        currentLocal[k] = localStorage.getItem(k);
+        if (k !== "__cloud_hash__") localObj[k] = localStorage.getItem(k);
       }
-      const currentLocalStr = JSON.stringify(currentLocal);
+      const localStr = JSON.stringify(localObj);
+      const lastHash = sessionStorage.getItem("__last_synced_hash__") || "";
 
-      // যদি ইউজার পিসি বা ফোনে নতুন কিছু পরিবর্তন করে, তবে ক্লাউডে সেভ করবে
-      if (currentLocalStr !== lastSyncedData && Object.keys(currentLocal).length > 0) {
+      // প্রথমে ক্লাউড থেকে ডাটা চেক করা
+      const res = await fetch(FIREBASE_URL);
+      const cloudObj = await res.json();
+      const cloudStr = (cloudObj && typeof cloudObj === "object") ? JSON.stringify(cloudObj) : "";
+
+      if (hasRealData(localObj) && localStr !== lastHash) {
+        // পিসি বা ফোনে নতুন ডাটা থাকলে ক্লাউডে পাঠাবে
         await fetch(FIREBASE_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: currentLocalStr
+          body: localStr
         });
-        lastSyncedData = currentLocalStr;
-      } else {
-        // অন্য ডিভাইসে পরিবর্তন হলে কেবল তখনই ডাটা আনবে
-        const res = await fetch(FIREBASE_URL);
-        const cloudData = await res.json();
-        if (cloudData && typeof cloudData === "object") {
-          const cloudStr = JSON.stringify(cloudData);
-          if (cloudStr !== lastSyncedData && cloudStr !== currentLocalStr) {
-            Object.keys(cloudData).forEach(k => localStorage.setItem(k, cloudData[k]));
-            lastSyncedData = cloudStr;
-            if (typeof refreshAll === "function") {
-              refreshAll(); // পুরো পেজ রিলোড না করেই শুধু টেবিল আপডেট করবে
-            }
-          }
-        }
+        sessionStorage.setItem("__last_synced_hash__", localStr);
+      } else if (cloudStr && hasRealData(cloudObj) && cloudStr !== localStr) {
+        // অন্য ডিভাইসের ডাটা থাকলে ফোনে নামিয়ে ঠিক একবার রিলোড করবে
+        Object.keys(cloudObj).forEach(k => localStorage.setItem(k, cloudObj[k]));
+        sessionStorage.setItem("__last_synced_hash__", cloudStr);
+        location.reload();
       }
     } catch (e) {
-      console.error("Sync error:", e);
+      console.error("Cloud Sync Error:", e);
     } finally {
       isBusy = false;
     }
   }
 
-  // প্রতি ৫ সেকেন্ড পরপর ব্যাকগ্রাউন্ডে নীরবে সিঙ্ক করবে
-  setInterval(syncWithCloud, 5000);
+  // পেজ খোলার সাথে সাথে এবং প্রতি ৪ সেকেন্ড পরপর সিঙ্ক করবে
+  window.addEventListener("load", runCloudSync);
+  setInterval(runCloudSync, 4000);
 })();
 </script>
 
